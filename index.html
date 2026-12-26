@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeFlow</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #09090b; color: #fafafa; }
+    header { padding: 18px 28px; border-bottom: 1px solid #27272a; font-weight: 700; font-size: 18px; }
+    .wrap { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .panel { background: #111114; border: 1px solid #27272a; border-radius: 14px; padding: 20px; }
+    label { display: block; font-size: 13px; color: #a1a1aa; margin: 12px 0 4px; }
+    input, textarea, select { width: 100%; background: #18181b; color: #fafafa; border: 1px solid #27272a; border-radius: 8px; padding: 10px; font: inherit; }
+    textarea { min-height: 105px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 16px; }
+    button { background: #6366f1; color: #ffffff; border: none; border-radius: 8px; padding: 11px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #4f46e5; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary { background: #27272a; color: #e4e4e7; }
+    button.secondary:hover { background: #3f3f46; }
+    .status { font-size: 12.5px; color: #a1a1aa; margin: 10px 0 0; min-height: 18px; }
+    .paper { background: #ffffff; color: #111827; border-radius: 10px; padding: 28px; min-height: 440px; }
+    .paper h2 { margin: 0 0 4px; }
+    .paper .role { color: #52525b; font-size: 14px; margin-bottom: 4px; }
+    .paper .contact { color: #71717a; font-size: 12.5px; margin-bottom: 16px; }
+    .paper h3 { font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #d4d4d8; padding-bottom: 4px; margin-top: 18px; }
+    .paper p { white-space: pre-wrap; }
+    .paper.classic { font-family: Georgia, "Times New Roman", serif; }
+    .paper.classic h2, .paper.classic .role, .paper.classic .contact { text-align: center; }
+    .paper.classic h3 { border-bottom: 1.5px solid #111827; letter-spacing: 0.08em; }
+    @media (max-width: 800px) {
+      .wrap, .actions { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; color: #000000; }
+      header, .panel { display: none; }
+      .wrap { display: block; margin: 0; padding: 0; max-width: none; }
+      .paper { padding: 0; min-height: auto; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>ResumeFlow</header>
+  <div class="wrap">
+    <div class="panel">
+      <label>Template Style</label>
+      <select id="template">
+        <option value="modern">Modern (Sans-serif)</option>
+        <option value="classic">Classic (Centered Serif)</option>
+      </select>
+      <label>Full Name</label>
+      <input id="name" placeholder="Your name" />
+      <label>Target Job</label>
+      <input id="role" placeholder="Python Developer" />
+      <label>Contact Info</label>
+      <input id="contact" placeholder="City | Phone | Email | LinkedIn" />
+      <label>Skills</label>
+      <input id="skills" placeholder="Python, SQL, Excel" />
+      <label>Education &amp; Projects</label>
+      <textarea id="about" placeholder="Write your degree and projects..."></textarea>
+      <div class="actions">
+        <button id="aiBtn" onclick="rewriteWithAI()">AI Rewrite</button>
+        <button class="secondary" onclick="window.print()">Save as PDF</button>
+        <button class="secondary" onclick="resetForm()">Clear</button>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+
+    <div class="paper" id="paper">
+      <h2 id="outName">Your Name</h2>
+      <div class="role" id="outRole">Target Job</div>
+      <div class="contact" id="outContact">City | Phone | Email | LinkedIn</div>
+      <h3>Skills</h3>
+      <p id="outSkills">Python, SQL, Excel</p>
+      <h3>Education &amp; Projects</h3>
+      <p id="outAbout">Your details will appear here as you type.</p>
+    </div>
+  </div>
+
+  <script>
+    const paper = document.getElementById("paper");
+    const templateSelect = document.getElementById("template");
+
+    const savedTemplate = localStorage.getItem("rf_template") || "modern";
+    templateSelect.value = savedTemplate;
+    paper.classList.toggle("classic", savedTemplate === "classic");
+
+    templateSelect.addEventListener("change", () => {
+      localStorage.setItem("rf_template", templateSelect.value);
+      paper.classList.toggle("classic", templateSelect.value === "classic");
+    });
+
+    const fields = [
+      ["name", "outName", "Your Name"],
+      ["role", "outRole", "Target Job"],
+      ["contact", "outContact", "City | Phone | Email | LinkedIn"],
+      ["skills", "outSkills", "Python, SQL, Excel"],
+      ["about", "outAbout", "Your details will appear here as you type."],
+    ];
+
+    fields.forEach(([inputId, outId, fallback]) => {
+      const input = document.getElementById(inputId);
+      const output = document.getElementById(outId);
+      const saved = localStorage.getItem("rf_" + inputId) || "";
+      input.value = saved;
+      output.textContent = saved.trim() || fallback;
+
+      input.addEventListener("input", () => {
+        localStorage.setItem("rf_" + inputId, input.value);
+        output.textContent = input.value.trim() || fallback;
+      });
+    });
+
+    async function rewriteWithAI() {
+      const btn = document.getElementById("aiBtn");
+      const status = document.getElementById("status");
+      const aboutInput = document.getElementById("about");
+
+      if (!aboutInput.value.trim()) {
+        status.textContent = "Write a few notes in Education & Projects first.";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Rewriting bullets with AI...";
+
+      try {
+        const res = await fetch("/api/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role: document.getElementById("role").value,
+            skills: document.getElementById("skills").value,
+            about: aboutInput.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+
+        if (data.rewritten) {
+          aboutInput.value = data.rewritten;
+          localStorage.setItem("rf_about", data.rewritten);
+          document.getElementById("outAbout").textContent = data.rewritten;
+          status.textContent = "Updated. Review facts before saving PDF.";
+        }
+      } catch (err) {
+        status.textContent = "Note: AI Rewrite runs once deployed with your key (" + err.message + ").";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function resetForm() {
+      fields.forEach(([inputId, outId, fallback]) => {
+        localStorage.removeItem("rf_" + inputId);
+        document.getElementById(inputId).value = "";
+        document.getElementById(outId).textContent = fallback;
+      });
+      document.getElementById("status").textContent = "";
+    }
+  </script>
+</body>
+</html>
