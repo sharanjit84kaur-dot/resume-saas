@@ -2,54 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ResumeFlow — AI Resume Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ResumeFlow</title>
   <style>
     :root {
       --bg: #09090b;
-      --surface: #111115;
-      --surface-2: #18181d;
+      --card: #121216;
+      --field: #1a1a20;
       --border: #27272e;
       --text: #f4f4f5;
       --muted: #a1a1aa;
       --accent: #6366f1;
-      --accent-2: #4f46e5;
-      --ok: #22c55e;
+      --accent-dark: #4f46e5;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14), transparent 36%),
-        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      padding-bottom: 84px;
     }
-    .topbar {
+    .appbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      height: 60px;
-      padding: 0 24px;
+      height: 56px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(9, 9, 11, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .brand {
+    .appbar-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      font-size: 16px;
       font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
     }
-    .logo {
-      width: 28px;
-      height: 28px;
+    .badge {
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
       background: linear-gradient(135deg, #6366f1, #8b5cf6);
       display: grid;
@@ -58,86 +56,37 @@
       font-weight: 800;
       color: #fff;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .saved-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+    .ghost-btn {
+      background: var(--field);
       color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 8px 13px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: #23232a; }
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn.primary:hover { background: var(--accent-2); }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .workspace {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 430px minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-    }
-    .sidebar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .seg {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 7px;
-      border-radius: 7px;
+      padding: 6px 11px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
-    .seg button.active {
-      background: var(--surface-2);
-      color: var(--text);
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+    .hint {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
     }
     label {
       display: block;
@@ -148,75 +97,85 @@
     }
     input, textarea, select {
       width: 100%;
-      background: var(--surface-2);
+      background: var(--field);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 12px 13px;
       font: inherit;
-      font-size: 13.5px;
+      font-size: 14.5px;
       outline: none;
     }
     input:focus, textarea:focus, select:focus {
       border-color: var(--accent);
     }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
-    .row-actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
+    textarea { min-height: 125px; resize: vertical; line-height: 1.45; }
+    .primary-btn {
+      width: 100%;
       margin-top: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:active { background: var(--accent-dark); }
+    .primary-btn:disabled { opacity: 0.6; }
+    .secondary-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--field);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .status {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
       margin: 10px 0 0;
       min-height: 16px;
     }
-    .stage {
-      display: flex;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(24, 24, 29, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-    }
-    .paper {
-      width: 100%;
-      max-width: 760px;
-      min-height: 920px;
+    .sheet {
       background: #ffffff;
       color: #111827;
-      border-radius: 8px;
-      padding: 46px 50px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      padding: 26px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
-    .paper h1 {
+    .sheet h1 {
       margin: 0;
-      font-size: 28px;
-      letter-spacing: -0.02em;
+      font-size: 22px;
       color: #09090b;
     }
-    .paper .role {
-      font-size: 14.5px;
+    .sheet .role {
+      font-size: 13.5px;
       font-weight: 600;
       color: #4f46e5;
-      margin-top: 3px;
+      margin-top: 2px;
     }
-    .paper .contact {
-      font-size: 12.5px;
+    .sheet .contact {
+      font-size: 12px;
       color: #52525b;
-      margin-top: 6px;
-      padding-bottom: 16px;
+      margin-top: 5px;
+      padding-bottom: 12px;
       border-bottom: 1px solid #e4e4e7;
     }
-    .paper h2 {
-      font-size: 11.5px;
+    .sheet h3 {
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.09em;
       color: #3f3f46;
-      margin: 22px 0 9px;
-      padding-bottom: 4px;
+      margin: 16px 0 7px;
+      padding-bottom: 3px;
       border-bottom: 1px solid #e4e4e7;
     }
     .chips {
@@ -225,125 +184,158 @@
       gap: 6px;
     }
     .chip {
-      font-size: 12px;
-      padding: 4px 10px;
+      font-size: 11.5px;
+      padding: 4px 9px;
       border-radius: 6px;
       background: #f4f4f5;
       color: #18181b;
       border: 1px solid #e4e4e7;
     }
-    .body-block p {
-      margin: 6px 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #27272a;
-    }
-    .body-block .subhead {
+    .about-out .subhead {
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #09090b;
-      margin-top: 12px;
+      margin-top: 10px;
     }
-    .body-block ul {
-      margin: 5px 0 8px 18px;
+    .about-out p {
+      margin: 5px 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .about-out ul {
+      margin: 4px 0 8px 18px;
       padding: 0;
     }
-    .body-block li {
-      font-size: 13.5px;
-      line-height: 1.52;
+    .about-out li {
+      font-size: 13px;
+      line-height: 1.48;
       margin-bottom: 4px;
-      color: #27272a;
     }
-    .paper.classic { font-family: Georgia, "Times New Roman", serif; }
-    .paper.classic h1, .paper.classic .role, .paper.classic .contact { text-align: center; }
-    .paper.classic .role { color: #3f3f46; }
-    .paper.classic h2 { border-bottom-color: #18181b; color: #09090b; }
-    .paper.classic .chips { justify-content: center; }
-    .hidden { display: none; }
-    @media (max-width: 960px) {
-      .workspace { grid-template-columns: 1fr; padding: 14px; }
-      .paper { padding: 28px 22px; min-height: auto; }
-      .saved-pill { display: none; }
+    .sheet.classic { font-family: Georgia, "Times New Roman", serif; }
+    .sheet.classic h1, .sheet.classic .role, .sheet.classic .contact { text-align: center; }
+    .sheet.classic .role { color: #3f3f46; }
+    .sheet.classic .chips { justify-content: center; }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: 66px;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(18, 18, 22, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
     }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 17px; line-height: 1; }
+    .nav-btn.active { color: #a5b4fc; }
+    .hidden { display: none !important; }
     @media print {
-      body { background: #fff; color: #000; }
-      .topbar, .sidebar { display: none !important; }
-      .workspace, .stage { display: block; padding: 0; margin: 0; border: none; background: #fff; }
-      .paper { box-shadow: none; padding: 0; max-width: none; min-height: auto; }
+      body { background: #fff; color: #000; padding: 0; }
+      .appbar, .bottom-nav, #viewEdit, #viewExport { display: none !important; }
+      #viewPreview { display: block !important; }
+      main { max-width: none; padding: 0; margin: 0; }
+      .sheet { box-shadow: none; padding: 0; border-radius: 0; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">R</div>
+  <header class="appbar">
+    <div class="appbar-title">
+      <div class="badge">R</div>
       <span>ResumeFlow</span>
     </div>
-    <div class="top-actions">
-      <div class="saved-pill"><span class="dot"></span><span id="saveState">Saved locally</span></div>
-      <button class="btn" onclick="loadSample()">Load Sample</button>
-      <button class="btn primary" onclick="window.print()">Export PDF</button>
-    </div>
+    <button class="ghost-btn" onclick="loadSample()">Sample</button>
   </header>
 
-  <main class="workspace">
-    <aside class="sidebar">
-      <div class="seg">
-        <button id="tabContent" class="active" onclick="switchPane('content')">Content</button>
-        <button id="tabDesign" onclick="switchPane('design')">Design</button>
-      </div>
-
-      <div id="paneContent">
+  <main>
+    <section id="viewEdit">
+      <div class="card">
+        <h2>Your Profile</h2>
+        <p class="hint">Auto-saves on this device as you type.</p>
         <label>Full Name</label>
         <input id="name" placeholder="Simran Kaur" />
-        <label>Target Role</label>
+        <label>Target Job Role</label>
         <input id="role" placeholder="Junior Python Developer" />
-        <label>Contact Line</label>
-        <input id="contact" placeholder="Chandigarh | demo@example.com | https://github.com" />
+        <label>Contact Info</label>
+        <input id="contact" placeholder="Chandigarh | demo@example.com" />
         <label>Skills (comma-separated)</label>
         <input id="skills" placeholder="Python, SQL, Excel, Git" />
         <label>Education &amp; Projects</label>
-        <textarea id="about" placeholder="B.Tech CSE student. Built a student attendance script in Python and SQL."></textarea>
-        <div class="row-actions">
-          <button class="btn primary" id="aiBtn" onclick="rewriteWithAI()">AI Rewrite Bullets</button>
-          <button class="btn" onclick="resetForm()">Clear</button>
-        </div>
+        <textarea id="about" placeholder="B.Tech CSE final year. Built a student attendance tracker in Python and SQL."></textarea>
+        <button class="primary-btn" id="aiBtn" onclick="rewriteWithAI()">AI Rewrite Bullets</button>
         <p class="status" id="status"></p>
       </div>
+    </section>
 
-      <div id="paneDesign" class="hidden">
-        <label>Resume Template</label>
-        <select id="template">
-          <option value="modern">Modern (Clean Sans-serif)</option>
-          <option value="classic">Classic (Centered Serif)</option>
-        </select>
-        <p class="status">Changes update the A4 sheet and PDF export immediately.</p>
-      </div>
-    </aside>
-
-    <section class="stage">
-      <article class="paper" id="paper">
+    <section id="viewPreview" class="hidden">
+      <article class="sheet" id="sheet">
         <h1 id="outName">Your Name</h1>
         <div class="role" id="outRole">Target Role</div>
-        <div class="contact" id="outContact">City | Email | LinkedIn or GitHub</div>
-        <h2>Skills</h2>
+        <div class="contact" id="outContact">City | Email</div>
+        <h3>Skills</h3>
         <div class="chips" id="outSkills"></div>
-        <h2>Education &amp; Projects</h2>
-        <div class="body-block" id="outAbout"></div>
+        <h3>Education &amp; Projects</h3>
+        <div class="about-out" id="outAbout"></div>
       </article>
+    </section>
+
+    <section id="viewExport" class="hidden">
+      <div class="card">
+        <h2>Template &amp; PDF</h2>
+        <p class="hint">Choose a layout, then save a clean PDF copy.</p>
+        <label>Template Style</label>
+        <select id="template">
+          <option value="modern">Modern (Sans-serif)</option>
+          <option value="classic">Classic (Centered Serif)</option>
+        </select>
+        <button class="primary-btn" onclick="printResume()">Save / Print PDF</button>
+        <button class="secondary-btn" onclick="copyPlainText()">Copy Resume Text</button>
+        <button class="secondary-btn" onclick="clearAll()">Clear Saved Data</button>
+        <p class="status" id="exportStatus"></p>
+      </div>
     </section>
   </main>
 
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navEdit" onclick="showView('edit')">
+      <span class="ico">✎</span>
+      <span>Edit</span>
+    </button>
+    <button class="nav-btn" id="navPreview" onclick="showView('preview')">
+      <span class="ico">▢</span>
+      <span>Preview</span>
+    </button>
+    <button class="nav-btn" id="navExport" onclick="showView('export')">
+      <span class="ico">↓</span>
+      <span>Export</span>
+    </button>
+  </nav>
+
   <script>
-    const paper = document.getElementById("paper");
+    const ids = ["name", "role", "contact", "skills", "about"];
+    const sheet = document.getElementById("sheet");
     const templateSelect = document.getElementById("template");
-    const saveState = document.getElementById("saveState");
 
-    function switchPane(pane) {
-      document.getElementById("paneContent").classList.toggle("hidden", pane !== "content");
-      document.getElementById("paneDesign").classList.toggle("hidden", pane !== "design");
-      document.getElementById("tabContent").classList.toggle("active", pane === "content");
-      document.getElementById("tabDesign").classList.toggle("active", pane === "design");
-    }
-
-    function esc(text) {
+    function showView(view) {
+      document.getElementById("viewEdit").classList.toggle("hidden", view !== "edit");
+      document.getElementById("viewPreview").classList.toggle("hidden", view !== "preview");
+      document.getElementById("viewExport").classList.toggle("hidden", view !== "export");
+      document.getElementById("navEdit").classList.toggle("active", view === "edit");
+      document.getElementById("navPreview").classList.toggle("active", view === "preview");
