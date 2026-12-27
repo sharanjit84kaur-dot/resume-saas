@@ -339,3 +339,181 @@
       document.getElementById("viewExport").classList.toggle("hidden", view !== "export");
       document.getElementById("navEdit").classList.toggle("active", view === "edit");
       document.getElementById("navPreview").classList.toggle("active", view === "preview");
+      document.getElementById("navExport").classList.toggle("active", view === "export");
+      window.scrollTo(0, 0);
+    }
+
+    function renderSkills(raw) {
+      const box = document.getElementById("outSkills");
+      box.textContent = "";
+      const list = (raw || "Python, SQL, Excel")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const item of list) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = item;
+        box.appendChild(chip);
+      }
+    }
+
+    function renderAbout(raw) {
+      const box = document.getElementById("outAbout");
+      box.textContent = "";
+      const cleaned = (raw || "Add your degree and projects on the Edit tab, or tap Sample.")
+        .split("**")
+        .join("");
+      const lines = cleaned
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      let currentList = null;
+      for (const line of lines) {
+        if (line.startsWith("- ") || line.startsWith("* ")) {
+          if (!currentList) {
+            currentList = document.createElement("ul");
+            box.appendChild(currentList);
+          }
+          const li = document.createElement("li");
+          li.textContent = line.slice(2).trim();
+          currentList.appendChild(li);
+        } else {
+          currentList = null;
+          const cleanLine = line.replace(/[:#]/g, "").trim();
+          const upper = cleanLine.toUpperCase();
+          const isHeading =
+            cleanLine.length < 32 &&
+            (upper.startsWith("EDUCATION") ||
+              upper.startsWith("PROJECTS") ||
+              upper.startsWith("EXPERIENCE") ||
+              upper.startsWith("CERTIFICATES"));
+          const el = document.createElement(isHeading ? "div" : "p");
+          if (isHeading) el.className = "subhead";
+          el.textContent = isHeading ? cleanLine : line;
+          box.appendChild(el);
+        }
+      }
+    }
+
+    function syncPreview() {
+      document.getElementById("outName").textContent =
+        document.getElementById("name").value.trim() || "Your Name";
+      document.getElementById("outRole").textContent =
+        document.getElementById("role").value.trim() || "Target Role";
+      document.getElementById("outContact").textContent =
+        document.getElementById("contact").value.trim() || "City | Email";
+      renderSkills(document.getElementById("skills").value);
+      renderAbout(document.getElementById("about").value);
+    }
+
+    const savedTemplate = localStorage.getItem("rf_template") || "modern";
+    templateSelect.value = savedTemplate;
+    sheet.classList.toggle("classic", savedTemplate === "classic");
+    templateSelect.addEventListener("change", () => {
+      localStorage.setItem("rf_template", templateSelect.value);
+      sheet.classList.toggle("classic", templateSelect.value === "classic");
+    });
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      el.value = localStorage.getItem("rf_" + id) || "";
+      el.addEventListener("input", () => {
+        localStorage.setItem("rf_" + id, el.value);
+        syncPreview();
+      });
+    });
+    syncPreview();
+
+    function loadSample() {
+      const sample = {
+        name: "Simran Kaur",
+        role: "Junior Python Developer",
+        contact: "Chandigarh | demo@example.com",
+        skills: "Python, SQL, Pandas, HTML, CSS, Git",
+        about:
+          "EDUCATION\n- B.Tech in Computer Science (Final Year)\nPROJECTS\n- Built a mobile-first resume web app with HTML, CSS, and Cloudflare Workers.\n- Built a SQL script to organize semester marks.",
+      };
+      ids.forEach((id) => {
+        document.getElementById(id).value = sample[id];
+        localStorage.setItem("rf_" + id, sample[id]);
+      });
+      syncPreview();
+      showView("preview");
+    }
+
+    async function rewriteWithAI() {
+      const btn = document.getElementById("aiBtn");
+      const status = document.getElementById("status");
+      const aboutEl = document.getElementById("about");
+      if (!aboutEl.value.trim()) {
+        status.textContent = "Add a few notes under Education & Projects first.";
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = "Rewriting bullets with AI...";
+      try {
+        const res = await fetch("/api/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role: document.getElementById("role").value,
+            skills: document.getElementById("skills").value,
+            about: aboutEl.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        if (data.rewritten) {
+          aboutEl.value = data.rewritten;
+          localStorage.setItem("rf_about", data.rewritten);
+          syncPreview();
+          status.textContent = "Done. Switching to Preview...";
+          showView("preview");
+        }
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function printResume() {
+      showView("preview");
+      setTimeout(() => window.print(), 120);
+    }
+
+    async function copyPlainText() {
+      const msg = document.getElementById("exportStatus");
+      const text = [
+        document.getElementById("name").value.trim(),
+        document.getElementById("role").value.trim(),
+        document.getElementById("contact").value.trim(),
+        "",
+        "SKILLS: " + document.getElementById("skills").value.trim(),
+        "",
+        document.getElementById("about").value.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        msg.textContent = "Copied resume text.";
+      } catch {
+        msg.textContent = "Copy blocked by browser; use Save / Print PDF.";
+      }
+    }
+
+    function clearAll() {
+      ids.forEach((id) => {
+        localStorage.removeItem("rf_" + id);
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("status").textContent = "";
+      document.getElementById("exportStatus").textContent = "Cleared saved data.";
+      syncPreview();
+    }
+  </script>
+</body>
+</html>
