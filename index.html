@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="/manifest.json" />
-  <title>ResumeFlow</title>
+  <title>ResumeFlow — Free Resume Builder</title>
   <style>
     :root {
-      --bg: #09090b;
-      --card: #121216;
-      --field: #1a1a20;
-      --border: #27272e;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #6366f1;
-      --accent-dark: #4f46e5;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --field: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --gold: #f5c84c;
+      --gold-hover: #eab935;
+      --accent: #4f46e5;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -25,16 +26,159 @@
       color: var(--text);
       padding-bottom: 84px;
     }
+    .hidden { display: none !important; }
+
+    /* Landing screen */
+    .landing {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow-y: auto;
+      background: #ffffff;
+      color: var(--text);
+    }
+    .landing-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .landing-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .landing-hero {
+      max-width: 1120px;
+      margin: 12px auto 32px;
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .landing-kicker {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    .landing-hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 4.4vw, 50px);
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .landing-hero p {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 480px;
+    }
+    .landing-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #111827;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-outline {
+      background: #ffffff;
+      color: #111827;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mock-wrap {
+      padding: 20px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 80% 25%, #bbf7d0 0%, #e0f2fe 55%, #f8fafc 100%);
+    }
+    .mock-resume {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      font-size: 11.5px;
+      color: #1e293b;
+    }
+    .mock-side {
+      background: #7c2d12;
+      color: #ffedd5;
+      padding: 18px 12px;
+      line-height: 1.5;
+    }
+    .mock-main { padding: 18px; }
+    .mock-main h4 {
+      margin: 0;
+      font-size: 17px;
+      color: #7c2d12;
+    }
+    .mock-main h5 {
+      margin: 12px 0 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #7c2d12;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+    .landing-strip {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Matching light editor */
     .appbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      height: 56px;
+      height: 58px;
       padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(9, 9, 11, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -43,96 +187,95 @@
       align-items: center;
       gap: 9px;
       font-size: 16px;
-      font-weight: 700;
-    }
-    .badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
       font-weight: 800;
-      color: #fff;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 0;
+      cursor: pointer;
+    }
+    .appbar-actions {
+      display: flex;
+      gap: 8px;
     }
     .ghost-btn {
-      background: var(--field);
+      background: #ffffff;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 13px;
       font: inherit;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
     main {
-      max-width: 520px;
+      max-width: 600px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px;
     }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
     }
     .card h2 {
       margin: 0 0 4px;
-      font-size: 15px;
+      font-size: 17px;
     }
     .hint {
       margin: 0 0 12px;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     label {
       display: block;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--muted);
+      color: #334155;
       margin: 12px 0 5px;
     }
     input, textarea, select {
       width: 100%;
       background: var(--field);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px 13px;
       font: inherit;
       font-size: 14.5px;
       outline: none;
     }
     input:focus, textarea:focus, select:focus {
       border-color: var(--accent);
+      background: #ffffff;
     }
     textarea { min-height: 125px; resize: vertical; line-height: 1.45; }
     .primary-btn {
       width: 100%;
-      margin-top: 14px;
-      background: var(--accent);
-      color: #fff;
+      margin-top: 16px;
+      background: var(--gold);
+      color: #111827;
       border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
+      border-radius: 999px;
+      padding: 13px 18px;
       font: inherit;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .primary-btn:active { background: var(--accent-dark); }
-    .primary-btn:disabled { opacity: 0.6; }
+    .primary-btn:hover { background: var(--gold-hover); }
+    .primary-btn:disabled { opacity: 0.6; cursor: wait; }
     .secondary-btn {
       width: 100%;
       margin-top: 10px;
-      background: var(--field);
+      background: #ffffff;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 11px 16px;
       font: inherit;
       font-size: 14px;
       font-weight: 600;
@@ -147,36 +290,37 @@
     .sheet {
       background: #ffffff;
       color: #111827;
-      border-radius: 12px;
-      padding: 26px 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
     .sheet h1 {
       margin: 0;
-      font-size: 22px;
-      color: #09090b;
+      font-size: 23px;
+      color: #0f172a;
     }
     .sheet .role {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
-      color: #4f46e5;
+      color: var(--accent);
       margin-top: 2px;
     }
     .sheet .contact {
       font-size: 12px;
-      color: #52525b;
+      color: var(--muted);
       margin-top: 5px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #e4e4e7;
+      border-bottom: 1px solid var(--border);
     }
     .sheet h3 {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: #3f3f46;
+      color: #334155;
       margin: 16px 0 7px;
       padding-bottom: 3px;
-      border-bottom: 1px solid #e4e4e7;
+      border-bottom: 1px solid var(--border);
     }
     .chips {
       display: flex;
@@ -185,16 +329,16 @@
     }
     .chip {
       font-size: 11.5px;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 6px;
-      background: #f4f4f5;
-      color: #18181b;
-      border: 1px solid #e4e4e7;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid var(--border);
     }
     .about-out .subhead {
       font-weight: 700;
       font-size: 12.5px;
-      color: #09090b;
+      color: #0f172a;
       margin-top: 10px;
     }
     .about-out p {
@@ -213,7 +357,7 @@
     }
     .sheet.classic { font-family: Georgia, "Times New Roman", serif; }
     .sheet.classic h1, .sheet.classic .role, .sheet.classic .contact { text-align: center; }
-    .sheet.classic .role { color: #3f3f46; }
+    .sheet.classic .role { color: #334155; }
     .sheet.classic .chips { justify-content: center; }
     .bottom-nav {
       position: fixed;
@@ -223,7 +367,7 @@
       z-index: 30;
       height: 66px;
       padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(18, 18, 22, 0.96);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -244,276 +388,19 @@
       cursor: pointer;
     }
     .nav-btn span.ico { font-size: 17px; line-height: 1; }
-    .nav-btn.active { color: #a5b4fc; }
-    .hidden { display: none !important; }
+    .nav-btn.active { color: var(--accent); }
+    @media (max-width: 820px) {
+      .landing-hero { grid-template-columns: 1fr; }
+    }
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .appbar, .bottom-nav, #viewEdit, #viewExport { display: none !important; }
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .landing, .appbar, .bottom-nav, #viewEdit, #viewExport { display: none !important; }
       #viewPreview { display: block !important; }
       main { max-width: none; padding: 0; margin: 0; }
-      .sheet { box-shadow: none; padding: 0; border-radius: 0; }
+      .sheet { border: none; box-shadow: none; padding: 0; border-radius: 0; }
     }
   </style>
 </head>
 <body>
-  <header class="appbar">
-    <div class="appbar-title">
-      <div class="badge">R</div>
-      <span>ResumeFlow</span>
-    </div>
-    <button class="ghost-btn" onclick="loadSample()">Sample</button>
-  </header>
-
-  <main>
-    <section id="viewEdit">
-      <div class="card">
-        <h2>Your Profile</h2>
-        <p class="hint">Auto-saves on this device as you type.</p>
-        <label>Full Name</label>
-        <input id="name" placeholder="Simran Kaur" />
-        <label>Target Job Role</label>
-        <input id="role" placeholder="Junior Python Developer" />
-        <label>Contact Info</label>
-        <input id="contact" placeholder="Chandigarh | demo@example.com" />
-        <label>Skills (comma-separated)</label>
-        <input id="skills" placeholder="Python, SQL, Excel, Git" />
-        <label>Education &amp; Projects</label>
-        <textarea id="about" placeholder="B.Tech CSE final year. Built a student attendance tracker in Python and SQL."></textarea>
-        <button class="primary-btn" id="aiBtn" onclick="rewriteWithAI()">AI Rewrite Bullets</button>
-        <p class="status" id="status"></p>
-      </div>
-    </section>
-
-    <section id="viewPreview" class="hidden">
-      <article class="sheet" id="sheet">
-        <h1 id="outName">Your Name</h1>
-        <div class="role" id="outRole">Target Role</div>
-        <div class="contact" id="outContact">City | Email</div>
-        <h3>Skills</h3>
-        <div class="chips" id="outSkills"></div>
-        <h3>Education &amp; Projects</h3>
-        <div class="about-out" id="outAbout"></div>
-      </article>
-    </section>
-
-    <section id="viewExport" class="hidden">
-      <div class="card">
-        <h2>Template &amp; PDF</h2>
-        <p class="hint">Choose a layout, then save a clean PDF copy.</p>
-        <label>Template Style</label>
-        <select id="template">
-          <option value="modern">Modern (Sans-serif)</option>
-          <option value="classic">Classic (Centered Serif)</option>
-        </select>
-        <button class="primary-btn" onclick="printResume()">Save / Print PDF</button>
-        <button class="secondary-btn" onclick="copyPlainText()">Copy Resume Text</button>
-        <button class="secondary-btn" onclick="clearAll()">Clear Saved Data</button>
-        <p class="status" id="exportStatus"></p>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="navEdit" onclick="showView('edit')">
-      <span class="ico">✎</span>
-      <span>Edit</span>
-    </button>
-    <button class="nav-btn" id="navPreview" onclick="showView('preview')">
-      <span class="ico">▢</span>
-      <span>Preview</span>
-    </button>
-    <button class="nav-btn" id="navExport" onclick="showView('export')">
-      <span class="ico">↓</span>
-      <span>Export</span>
-    </button>
-  </nav>
-
-  <script>
-    const ids = ["name", "role", "contact", "skills", "about"];
-    const sheet = document.getElementById("sheet");
-    const templateSelect = document.getElementById("template");
-
-    function showView(view) {
-      document.getElementById("viewEdit").classList.toggle("hidden", view !== "edit");
-      document.getElementById("viewPreview").classList.toggle("hidden", view !== "preview");
-      document.getElementById("viewExport").classList.toggle("hidden", view !== "export");
-      document.getElementById("navEdit").classList.toggle("active", view === "edit");
-      document.getElementById("navPreview").classList.toggle("active", view === "preview");
-      document.getElementById("navExport").classList.toggle("active", view === "export");
-      window.scrollTo(0, 0);
-    }
-
-    function renderSkills(raw) {
-      const box = document.getElementById("outSkills");
-      box.textContent = "";
-      const list = (raw || "Python, SQL, Excel")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      for (const item of list) {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-        chip.textContent = item;
-        box.appendChild(chip);
-      }
-    }
-
-    function renderAbout(raw) {
-      const box = document.getElementById("outAbout");
-      box.textContent = "";
-      const cleaned = (raw || "Add your degree and projects on the Edit tab, or tap Sample.")
-        .split("**")
-        .join("");
-      const lines = cleaned
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      let currentList = null;
-      for (const line of lines) {
-        if (line.startsWith("- ") || line.startsWith("* ")) {
-          if (!currentList) {
-            currentList = document.createElement("ul");
-            box.appendChild(currentList);
-          }
-          const li = document.createElement("li");
-          li.textContent = line.slice(2).trim();
-          currentList.appendChild(li);
-        } else {
-          currentList = null;
-          const cleanLine = line.replace(/[:#]/g, "").trim();
-          const upper = cleanLine.toUpperCase();
-          const isHeading =
-            cleanLine.length < 32 &&
-            (upper.startsWith("EDUCATION") ||
-              upper.startsWith("PROJECTS") ||
-              upper.startsWith("EXPERIENCE") ||
-              upper.startsWith("CERTIFICATES"));
-          const el = document.createElement(isHeading ? "div" : "p");
-          if (isHeading) el.className = "subhead";
-          el.textContent = isHeading ? cleanLine : line;
-          box.appendChild(el);
-        }
-      }
-    }
-
-    function syncPreview() {
-      document.getElementById("outName").textContent =
-        document.getElementById("name").value.trim() || "Your Name";
-      document.getElementById("outRole").textContent =
-        document.getElementById("role").value.trim() || "Target Role";
-      document.getElementById("outContact").textContent =
-        document.getElementById("contact").value.trim() || "City | Email";
-      renderSkills(document.getElementById("skills").value);
-      renderAbout(document.getElementById("about").value);
-    }
-
-    const savedTemplate = localStorage.getItem("rf_template") || "modern";
-    templateSelect.value = savedTemplate;
-    sheet.classList.toggle("classic", savedTemplate === "classic");
-    templateSelect.addEventListener("change", () => {
-      localStorage.setItem("rf_template", templateSelect.value);
-      sheet.classList.toggle("classic", templateSelect.value === "classic");
-    });
-
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      el.value = localStorage.getItem("rf_" + id) || "";
-      el.addEventListener("input", () => {
-        localStorage.setItem("rf_" + id, el.value);
-        syncPreview();
-      });
-    });
-    syncPreview();
-
-    function loadSample() {
-      const sample = {
-        name: "Simran Kaur",
-        role: "Junior Python Developer",
-        contact: "Chandigarh | demo@example.com",
-        skills: "Python, SQL, Pandas, HTML, CSS, Git",
-        about:
-          "EDUCATION\n- B.Tech in Computer Science (Final Year)\nPROJECTS\n- Built a mobile-first resume web app with HTML, CSS, and Cloudflare Workers.\n- Built a SQL script to organize semester marks.",
-      };
-      ids.forEach((id) => {
-        document.getElementById(id).value = sample[id];
-        localStorage.setItem("rf_" + id, sample[id]);
-      });
-      syncPreview();
-      showView("preview");
-    }
-
-    async function rewriteWithAI() {
-      const btn = document.getElementById("aiBtn");
-      const status = document.getElementById("status");
-      const aboutEl = document.getElementById("about");
-      if (!aboutEl.value.trim()) {
-        status.textContent = "Add a few notes under Education & Projects first.";
-        return;
-      }
-      btn.disabled = true;
-      status.textContent = "Rewriting bullets with AI...";
-      try {
-        const res = await fetch("/api/rewrite", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            role: document.getElementById("role").value,
-            skills: document.getElementById("skills").value,
-            about: aboutEl.value,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Request failed");
-        if (data.rewritten) {
-          aboutEl.value = data.rewritten;
-          localStorage.setItem("rf_about", data.rewritten);
-          syncPreview();
-          status.textContent = "Done. Switching to Preview...";
-          showView("preview");
-        }
-      } catch (err) {
-        status.textContent = "Error: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function printResume() {
-      showView("preview");
-      setTimeout(() => window.print(), 120);
-    }
-
-    async function copyPlainText() {
-      const msg = document.getElementById("exportStatus");
-      const text = [
-        document.getElementById("name").value.trim(),
-        document.getElementById("role").value.trim(),
-        document.getElementById("contact").value.trim(),
-        "",
-        "SKILLS: " + document.getElementById("skills").value.trim(),
-        "",
-        document.getElementById("about").value.trim(),
-      ]
-        .filter(Boolean)
-        .join("\n");
-      try {
-        await navigator.clipboard.writeText(text);
-        msg.textContent = "Copied resume text.";
-      } catch {
-        msg.textContent = "Copy blocked by browser; use Save / Print PDF.";
-      }
-    }
-
-    function clearAll() {
-      ids.forEach((id) => {
-        localStorage.removeItem("rf_" + id);
-        document.getElementById(id).value = "";
-      });
-      document.getElementById("status").textContent = "";
-      document.getElementById("exportStatus").textContent = "Cleared saved data.";
-      syncPreview();
-    }
-  </script>
-</body>
-</html>
+  <section id="landing" class="landing">
+    <div class="landing-nav">
