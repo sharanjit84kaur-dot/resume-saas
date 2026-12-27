@@ -12,13 +12,16 @@ export default {
         }
 
         const { role, skills, about } = await request.json();
-        const prompt = [
-          "Rewrite the candidate's education and projects into crisp, ATS-friendly resume bullets.",
-          "Use ONLY facts provided below. Never invent numbers, percentages, dates, or employers.",
-          `Target Role: ${String(role || "").slice(0, 150)}`,
-          `Skills: ${String(skills || "").slice(0, 400)}`,
-          `Notes: ${String(about || "").slice(0, 2500)}`,
-        ].join("\n");
+       const prompt = [
+  "Rewrite the candidate's education and projects into clean, ATS-friendly resume lines.",
+  "Do NOT include any intro sentence, outro sentence, markdown stars (**), or hashtags (#).",
+  "Use plain uppercase section labels (EDUCATION, PROJECTS) and start bullets with '- '.",
+  "Use ONLY facts provided below. Never invent numbers, percentages, dates, or employers.",
+  `Target Role: ${String(role || "").slice(0, 150)}`,
+  `Skills: ${String(skills || "").slice(0, 400)}`,
+  `Notes: ${String(about || "").slice(0, 2500)}`,
+].join("\n");
+
 
         const apiRes = await fetch(
           "https://" +
