@@ -21,7 +21,11 @@ export default {
         ].join("\n");
 
         const apiRes = await fetch(
-          "https://googleapis.com",
+          "https://" +
+  "generativelanguage" +
+  ".googleapis.com" +
+  "/v1beta/models/gemini-2.5-flash:generateContent",
+
 
           {
             method: "POST",
