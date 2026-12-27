@@ -5,233 +5,52 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>ResumeFlow — Free Resume Builder</title>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
-      --gold: #f5c84c;
-      --gold-hover: #eab935;
-      --accent: #4f46e5;
-    }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 80px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding-bottom: 76px; }
     .hidden { display: none !important; }
-    .landing {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      overflow-y: auto;
-      background: #ffffff;
-    }
-    .nav {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 20px;
-      font-weight: 800;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: var(--text);
-      padding: 0;
-    }
-    .mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      display: inline-grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .hero {
-      max-width: 1120px;
-      margin: 14px auto 32px;
-      padding: 16px 24px;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 40px;
-      align-items: center;
-    }
-    .kicker { color: var(--accent); font-weight: 700; font-size: 16px; margin-bottom: 10px; }
-    .hero h1 { margin: 0 0 14px; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.1; }
-    .hero p { margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 480px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn-gold {
-      background: var(--gold);
-      color: #111827;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 26px;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-gold:hover { background: var(--gold-hover); }
-    .btn-outline {
-      background: #ffffff;
-      color: #111827;
-      border: 1.5px solid #111827;
-      border-radius: 999px;
-      padding: 12px 24px;
-      font: inherit;
-      font-size: 14.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mock-wrap {
-      padding: 20px;
-      border-radius: 28px;
-      background: radial-gradient(circle at 80% 25%, #bbf7d0 0%, #e0f2fe 55%, #f8fafc 100%);
-    }
-    .mock-resume {
-      display: grid;
-      grid-template-columns: 112px 1fr;
-      background: #ffffff;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
-      font-size: 12px;
-    }
-    .mock-side { background: #7c2d12; color: #ffedd5; padding: 18px 12px; line-height: 1.5; }
-    .mock-main { padding: 18px; }
-    .mock-main h4 { margin: 0; font-size: 17px; color: #7c2d12; }
-    .mock-main h5 {
-      margin: 12px 0 4px;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: #7c2d12;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 2px;
-    }
-    .strip {
-      max-width: 1120px;
-      margin: 0 auto 28px;
-      padding: 16px 24px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .appbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: 58px;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255, 255, 255, 0.95);
-      border-bottom: 1px solid var(--border);
-    }
+    .landing { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: #ffffff; }
+    .nav { max-width: 1060px; margin: 0 auto; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; background: none; border: none; color: #0f172a; cursor: pointer; padding: 0; }
+    .mark { width: 28px; height: 28px; border-radius: 8px; background: #4f46e5; color: #ffffff; display: inline-grid; place-items: center; font-size: 14px; }
+    .hero { max-width: 1060px; margin: 16px auto; padding: 16px 22px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+    .kicker { color: #4f46e5; font-weight: 700; margin-bottom: 8px; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; }
+    .hero p { margin: 0 0 22px; color: #475569; line-height: 1.6; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-gold { background: #f5c84c; color: #111827; border: none; border-radius: 999px; padding: 12px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+    .btn-out { background: #ffffff; color: #111827; border: 1.5px solid #111827; border-radius: 999px; padding: 11px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+    .mock-bg { padding: 18px; border-radius: 24px; background: linear-gradient(135deg, #e0f2fe, #dcfce7); }
+    .mock { display: grid; grid-template-columns: 108px 1fr; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12); font-size: 12px; }
+    .mock-side { background: #7c2d12; color: #ffedd5; padding: 16px 10px; line-height: 1.5; }
+    .mock-main { padding: 16px; }
+    .mock-main h4 { margin: 0; font-size: 16px; color: #7c2d12; }
+    .mock-main h5 { margin: 12px 0 4px; font-size: 11px; text-transform: uppercase; color: #7c2d12; border-bottom: 1px solid #e2e8f0; }
+    .appbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 18px; display: flex; justify-content: space-between; align-items: center; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
     .wrap { max-width: 600px; margin: 0 auto; padding: 18px 16px; }
-    .card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
-    }
-    label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 12px 0 5px; }
-    input, textarea, select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      padding: 11px 13px;
-      font: inherit;
-      font-size: 14.5px;
-    }
-    textarea { min-height: 125px; resize: vertical; }
-    .full-btn { width: 100%; margin-top: 14px; }
-    .status { font-size: 12.5px; color: var(--muted); margin-top: 10px; min-height: 18px; }
-    .sheet {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 24px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-    }
-    .sheet h2 { margin: 0; font-size: 23px; }
-    .sheet .role { font-size: 14px; font-weight: 600; color: var(--accent); margin-top: 2px; }
-    .sheet .contact {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 5px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sheet h3 {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #334155;
-      margin: 16px 0 7px;
-      padding-bottom: 3px;
-      border-bottom: 1px solid var(--border);
-    }
+    .card, .sheet { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 12px 0 4px; }
+    input, textarea, select { width: 100%; background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+    textarea { min-height: 120px; resize: vertical; }
+    .full { width: 100%; margin-top: 12px; }
+    .status { font-size: 12.5px; color: #475569; margin-top: 10px; min-height: 18px; }
+    .sheet h2 { margin: 0; font-size: 22px; }
+    .role { color: #4f46e5; font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+    .contact { color: #475569; font-size: 12px; margin-top: 4px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+    .sheet h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #334155; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #e2e8f0; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-    }
+    .chip { font-size: 11.5px; padding: 4px 9px; border-radius: 6px; background: #f1f5f9; border: 1px solid #e2e8f0; }
     .sheet ul { margin: 4px 0 8px 18px; padding: 0; }
     .sheet li, .sheet p { font-size: 13px; line-height: 1.5; margin: 4px 0; }
     .subhead { font-weight: 700; font-size: 12.5px; margin-top: 10px; }
-    .sheet.classic { font-family: Georgia, "Times New Roman", serif; }
+    .sheet.classic { font-family: Georgia, serif; }
     .sheet.classic h2, .sheet.classic .role, .sheet.classic .contact { text-align: center; }
     .sheet.classic .chips { justify-content: center; }
-    .bnav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      height: 64px;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .bnav button {
-      background: none;
-      border: none;
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .bnav button.active { color: var(--accent); }
-    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+    .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 62px; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .bnav button { background: none; border: none; font: inherit; font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; }
+    .bnav button.active { color: #4f46e5; }
+    @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #ffffff; padding: 0; }
       .landing, .appbar, .bnav, #vEdit, #vExport { display: none !important; }
       #vPreview { display: block !important; }
       .wrap { max-width: none; padding: 0; }
@@ -242,74 +61,135 @@
 <body>
   <div id="root"></div>
   <script>
-    const el = (tag, attrs = {}, children = []) => {
-      const node = document.createElement(tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        if (k === "class") node.className = v;
-        else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
-        else node.setAttribute(k, v);
-      }
-      for (const c of [].concat(children)) {
-        if (c != null) node.append(typeof c === "string" ? document.createTextNode(c) : c);
-      }
-      return node;
-    };
+    function mk(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
 
-    const state = {
-      name: localStorage.getItem("rf_name") || "",
-      role: localStorage.getItem("rf_role") || "",
-      contact: localStorage.getItem("rf_contact") || "",
-      skills: localStorage.getItem("rf_skills") || "",
-      about: localStorage.getItem("rf_about") || "",
-      template: localStorage.getItem("rf_template") || "modern",
-    };
+    const keys = ["name", "role", "contact", "skills", "about"];
+    const state = { template: localStorage.getItem("rf_template") || "modern" };
+    keys.forEach(function (k) {
+      state[k] = localStorage.getItem("rf_" + k) || "";
+    });
 
-    const landing = el("div", { class: "landing" }, [
-      el("div", { class: "nav" }, [
-        el("div", { class: "brand" }, [el("span", { class: "mark" }, "R"), "ResumeFlow"]),
-        el("button", { class: "btn-outline", onclick: () => openEditor(false) }, "Open Editor"),
-      ]),
-      el("div", { class: "hero" }, [
-        el("div", {}, [
-          el("div", { class: "kicker" }, "Fast. Simple. Free."),
-          el("h1", {}, "Build a Clean Resume Online."),
-          el("p", {}, "Start with a sample layout or paste your rough notes to rewrite bullets with AI and save an ATS-friendly PDF."),
-          el("div", { class: "btns" }, [
-            el("button", { class: "btn-gold", onclick: () => openEditor(true) }, "Create new resume"),
-            el("button", { class: "btn-outline", onclick: () => openEditor(false) }, "Improve my resume"),
-          ]),
-        ]),
-        el("div", { class: "mock-wrap" }, [
-          el("div", { class: "mock-resume" }, [
-            el("div", { class: "mock-side" }, [
-              el("strong", {}, "2023 - 2026"),
-              el("div", {}, "B.Tech CSE"),
-              el("br"),
-              el("strong", {}, "2025"),
-              el("div", {}, "SQL Project"),
-            ]),
-            el("div", { class: "mock-main" }, [
-              el("h4", {}, "Simran Kaur"),
-              el("div", {}, "Junior Python Developer"),
-              el("h5", {}, "Skills"),
-              el("div", {}, "Python, SQL, Pandas, Git"),
-              el("h5", {}, "Projects"),
-              el("div", {}, "Built a web resume builder with AI bullet rewriting and clean PDF export."),
-            ]),
-          ]),
-        ]),
-      ]),
-      el("div", { class: "strip" }, [
-        el("span", {}, "Free browser PDF export"),
-        el("span", {}, "Auto-saves on your device"),
-        el("span", {}, "AI bullet rewrite built in"),
-      ]),
-    ]);
+    const landing = mk("div", "landing");
+    const nav = mk("div", "nav");
+    const lBrand = mk("div", "brand");
+    lBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
+    const navBtn = mk("button", "btn-out", "Open Editor");
+    navBtn.onclick = function () { openEditor(false); };
+    nav.append(lBrand, navBtn);
+
+    const hero = mk("div", "hero");
+    const heroLeft = mk("div");
+    heroLeft.append(
+      mk("div", "kicker", "Fast. Simple. Free."),
+      mk("h1", "", "Build a Clean Resume Online."),
+      mk("p", "", "Start with a sample layout or paste your notes to rewrite bullets with AI and save a PDF.")
+    );
+    const btnRow = mk("div", "btns");
+    const bCreate = mk("button", "btn-gold", "Create new resume");
+    bCreate.onclick = function () { openEditor(true); };
+    const bImprove = mk("button", "btn-out", "Improve my resume");
+    bImprove.onclick = function () { openEditor(false); };
+    btnRow.append(bCreate, bImprove);
+    heroLeft.append(btnRow);
+
+    const mockBg = mk("div", "mock-bg");
+    const mock = mk("div", "mock");
+    const mockSide = mk("div", "mock-side");
+    mockSide.append(
+      mk("strong", "", "2023 - 2026"),
+      mk("div", "", "B.Tech CSE"),
+      mk("div", "", "2025 SQL Project")
+    );
+    const mockMain = mk("div", "mock-main");
+    mockMain.append(
+      mk("h4", "", "Simran Kaur"),
+      mk("div", "", "Junior Python Developer"),
+      mk("h5", "", "Skills"),
+      mk("div", "", "Python, SQL, Pandas, Git"),
+      mk("h5", "", "Projects"),
+      mk("div", "", "Built a resume web app with AI bullet rewriting and clean PDF export.")
+    );
+    mock.append(mockSide, mockMain);
+    mockBg.append(mock);
+    hero.append(heroLeft, mockBg);
+    landing.append(nav, hero);
+
+    const appbar = mk("div", "appbar");
+    const topBrand = mk("button", "brand");
+    topBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
+    topBrand.onclick = function () { landing.classList.remove("hidden"); };
+    const topSample = mk("button", "btn-out", "Sample");
+    topSample.onclick = function () { loadSample(); switchTab("preview"); };
+    appbar.append(topBrand, topSample);
 
     const inputs = {};
-    const fieldSpec = [
+    const editCard = mk("div", "card");
+    editCard.append(mk("h2", "", "Your Profile"));
+    const defs = [
       ["name", "Full Name", "Simran Kaur"],
       ["role", "Target Job Role", "Junior Python Developer"],
+      ["contact", "Contact Info", "Chandigarh | demo@example.com"],
+      ["skills", "Skills (comma-separated)", "Python, SQL, Excel, Git"]
+    ];
+    defs.forEach(function (d) {
+      editCard.append(mk("label", "", d[1]));
+      const inp = mk("input");
+      inp.placeholder = d[2];
+      inp.value = state[d[0]];
+      inp.oninput = function () {
+        state[d[0]] = inp.value;
+        localStorage.setItem("rf_" + d[0], inp.value);
+        syncPreview();
+      };
+      inputs[d[0]] = inp;
+      editCard.append(inp);
+    });
+    editCard.append(mk("label", "", "Education & Projects"));
+    const aboutBox = mk("textarea");
+    aboutBox.placeholder = "B.Tech CSE final year. Built a student attendance tracker in Python and SQL.";
+    aboutBox.value = state.about;
+    aboutBox.oninput = function () {
+      state.about = aboutBox.value;
+      localStorage.setItem("rf_about", aboutBox.value);
+      syncPreview();
+    };
+    inputs.about = aboutBox;
+    const statusLine = mk("div", "status");
+    const aiBtn = mk("button", "btn-gold full", "AI Rewrite Bullets");
+    aiBtn.onclick = runAI;
+    editCard.append(aboutBox, aiBtn, statusLine);
 
+    const sheet = mk("div", "sheet");
+    const outName = mk("h2");
+    const outRole = mk("div", "role");
+    const outContact = mk("div", "contact");
+    const outSkills = mk("div", "chips");
+    const outAbout = mk("div");
+    sheet.append(
+      outName,
+      outRole,
+      outContact,
+      mk("h3", "", "Skills"),
+      outSkills,
+      mk("h3", "", "Education & Projects"),
+      outAbout
+    );
 
-  
+    const tpl = mk("select");
+    const optM = mk("option", "", "Modern (Sans-serif)");
+    optM.value = "modern";
+    const optC = mk("option", "", "Classic (Centered Serif)");
+    optC.value = "classic";
+    tpl.append(optM, optC);
+    tpl.value = state.template;
+    tpl.onchange = function () {
+      state.template = tpl.value;
+      localStorage.setItem("rf_template", state.template);
+      sheet.classList.toggle("classic", state.template === "classic");
+    };
+
