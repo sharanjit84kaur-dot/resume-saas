@@ -1,7 +1,7 @@
 {
   "name": "resume-saas",
   "compatibility_date": "2026-12-27",
-  "main": "./dist/worker/index.js",
+  "main": "./worker.js",
   "assets": {
     "directory": "./dist/client/",
     "binding": "ASSETS",
