@@ -1,6 +1,44 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+        if (request.method === "GET" && url.pathname === "/manifest.json") {
+      return Response.json(
+        {
+          name: "ResumeFlow",
+          short_name: "ResumeFlow",
+          description: "AI resume builder and ATS keyword checker.",
+          start_url: "/",
+          display: "standalone",
+          background_color: "#ffffff",
+          theme_color: "#2563eb",
+          icons: [
+            {
+              src: "/icon.svg",
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any"
+            }
+          ]
+        },
+        {
+          headers: {
+            "Content-Type": "application/manifest+json; charset=utf-8"
+          }
+        }
+      );
+    }
+
+    if (request.method === "GET" && url.pathname === "/icon.svg") {
+      const svg =
+        '<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" rx="96" fill="#2563eb"/>' +
+        '<text x="256" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="260" font-weight="700" fill="#ffffff">R</text>' +
+        "</svg>";
+      return new Response(svg, {
+        headers: { "Content-Type": "image/svg+xml" }
+      });
+    }
+
 
     if (request.method === "POST" && url.pathname === "/api/rewrite") {
       try {
