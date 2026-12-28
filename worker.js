@@ -1,7 +1,7 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-        if (request.method === "GET" && url.pathname === "/manifest.json") {
+    if (request.method === "GET" && url.pathname === "/manifest.json") {
       return Response.json(
         {
           name: "ResumeFlow",
@@ -9,13 +9,20 @@ export default {
           description: "AI resume builder and ATS keyword checker.",
           start_url: "/",
           display: "standalone",
+          orientation: "portrait",
           background_color: "#ffffff",
           theme_color: "#2563eb",
           icons: [
             {
-              src: "/icon.svg",
+              src: "/icon-192.png",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any"
+            },
+            {
+              src: "/icon-512.png",
               sizes: "512x512",
-              type: "image/svg+xml",
+              type: "image/png",
               purpose: "any"
             }
           ]
@@ -27,6 +34,78 @@ export default {
         }
       );
     }
+
+    if (
+      request.method === "GET" &&
+      (url.pathname === "/icon-192.png" || url.pathname === "/icon-512.png")
+    ) {
+      const size = url.pathname === "/icon-512.png" ? 512 : 192;
+      const rowLen = 1 + size * 4;
+      const raw = new Uint8Array(rowLen * size);
+      for (let y = 0; y < size; y++) {
+        const base = y * rowLen;
+        raw[base] = 0;
+        for (let x = 0; x < size; x++) {
+          const p = base + 1 + x * 4;
+          raw[p] = 37;
+          raw[p + 1] = 99;
+          raw[p + 2] = 235;
+          raw[p + 3] = 255;
+        }
+      }
+      const cs = new CompressionStream("deflate");
+      const writer = cs.writable.getWriter();
+      writer.write(raw);
+      writer.close();
+      const idat = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+
+      const crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        crcTable[n] = c >>> 0;
+      }
+      const crc32 = (buf) => {
+        let c = 0xffffffff;
+        for (let i = 0; i < buf.length; i++) {
+          c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+        }
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const u32 = (v) =>
+        new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+      const chunk = (type, data) => {
+        const t = new TextEncoder().encode(type);
+        const body = new Uint8Array(t.length + data.length);
+        body.set(t, 0);
+        body.set(data, t.length);
+        const out = new Uint8Array(4 + body.length + 4);
+        out.set(u32(data.length), 0);
+        out.set(body, 4);
+        out.set(u32(crc32(body)), 4 + body.length);
+        return out;
+      };
+
+      const ihdr = new Uint8Array(13);
+      ihdr.set(u32(size), 0);
+      ihdr.set(u32(size), 4);
+      ihdr.set([8, 6, 0, 0, 0], 8);
+
+      const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+      const c1 = chunk("IHDR", ihdr);
+      const c2 = chunk("IDAT", idat);
+      const c3 = chunk("IEND", new Uint8Array(0));
+      const png = new Uint8Array(sig.length + c1.length + c2.length + c3.length);
+      let off = 0;
+      for (const part of [sig, c1, c2, c3]) {
+        png.set(part, off);
+        off += part.length;
+      }
+      return new Response(png, {
+        headers: { "Content-Type": "image/png" }
+      });
+    }
+
     if (request.method === "GET" && url.pathname === "/icon.svg") {
       const ns = "http://" + "www." + "w3.org/2000/svg";
       const svg =
