@@ -382,6 +382,133 @@
         { name: "Name", ok: Boolean(state.name.trim()) },
         { name: "Contact Info", ok: Boolean(state.contact.trim()) },
         { name: "Skills", ok: Boolean(state.skills.trim()) },
+      { name: "Education & Projects", ok: Boolean(state.about.trim()) }
+      ];
+      checks.forEach(function (c) {
+        const row = mk("div", c.ok ? "check-row" : "check-row warn", c.name + (c.ok ? " — Detected" : " — Missing"));
+        row.style.color = c.ok ? "#065f46" : "#991b1b";
+        scoreOut.append(row);
+      });
+
+      const stop = ["with", "that", "this", "from", "your", "will", "have", "work", "team", "role", "years", "skills", "using", "into", "about"];
+      const matches = state.jd.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g);
+      const found = matches ? matches : [];
+      const words = found.filter(function (w, i, arr) {
+        return stop.indexOf(w) === -1 && arr.indexOf(w) === i;
+      }).slice(0, 20);
+      if (words.length) {
+        const matched = words.filter(function (w) { return profile.indexOf(w) !== -1; });
+        const missing = words.filter(function (w) { return profile.indexOf(w) === -1; });
+        const pct = Math.round((matched.length / words.length) * 100);
+        scoreOut.append(mk("p", "", "Job keyword match: " + pct + "% (" + matched.length + "/" + words.length + ")"));
+        if (missing.length) {
+          scoreOut.append(mk("p", "status", "Missing (add only if true for you): " + missing.slice(0, 10).join(", ")));
+        }
+      }
+    }
+
+    function syncPreview() {
+      outName.textContent = state.name.trim() || "Your Name";
+      outRole.textContent = state.role.trim() || "Target Role";
+      outContact.textContent = state.contact.trim() || "City | Email";
+      sheet.classList.toggle("classic", state.template === "classic");
+      sheet.classList.toggle("nodiv", !state.dividers);
+      outSkills.textContent = "";
+      (state.skills || "Python, SQL, Excel").split(",").forEach(function (s) {
+        const clean = s.trim();
+        if (clean) outSkills.append(mk("span", "chip", clean));
+      });
+      outAbout.textContent = "";
+      const raw = (state.about || "Add your degree and projects on Build, or tap Load Sample.").split("**").join("");
+      let ul = null;
+      raw.split(/\r?\n/).forEach(function (line) {
+        const t = line.trim();
+        if (!t) return;
+        if (t.startsWith("- ") || t.startsWith("* ")) {
+          if (!ul) {
+            ul = mk("ul");
+            outAbout.append(ul);
+          }
+          ul.append(mk("li", "", t.slice(2).trim()));
+        } else {
+          ul = null;
+          const clean = t.replace(/[:#]/g, "").trim();
+          const up = clean.toUpperCase();
+          const isHead = clean.length < 32 && ["EDUCATION", "PROJECTS", "EXPERIENCE", "CERTIFICATES"].some(function (h) {
+            return up.startsWith(h);
+          });
+          outAbout.append(mk(isHead ? "div" : "p", isHead ? "subhead" : "", isHead ? clean : t));
+        }
+      });
+      updateAtsPanel();
+    }
+
+    function loadSample() {
+      const sample = {
+        name: "Simran Kaur",
+        role: "Junior Python Developer",
+        contact: "Chandigarh | demo@example.com",
+        skills: "Python, SQL, Pandas, HTML, CSS, Git",
+        about: "EDUCATION\n- B.Tech in Computer Science (Final Year)\nPROJECTS\n- Built a resume web app with HTML, CSS, and Cloudflare Workers.\n- Built a SQL script to organize semester marks.",
+        jd: "Looking for a junior developer skilled in Python, SQL, Git, HTML, CSS, and REST APIs."
+      };
+      keys.forEach(function (k) {
+        state[k] = sample[k];
+        inputs[k].value = sample[k];
+        localStorage.setItem("rf_" + k, sample[k]);
+      });
+      syncPreview();
+    }
+
+    function openEditor(withSample, tab) {
+      landing.classList.add("hidden");
+      if (withSample) loadSample();
+      switchTab(tab || "edit");
+    }
+
+    async function runAI() {
+      if (!state.about.trim()) {
+        statusLine.textContent = "Add a few notes under Education & Projects first.";
+        return;
+      }
+      aiBtn.disabled = true;
+      statusLine.textContent = "Rewriting bullets with AI...";
+      try {
+        const res = await fetch("/api/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role: state.role, skills: state.skills, about: state.about })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        if (data.rewritten) {
+          state.about = data.rewritten;
+          inputs.about.value = data.rewritten;
+          localStorage.setItem("rf_about", data.rewritten);
+          syncPreview();
+          statusLine.textContent = "Updated.";
+          switchTab("preview");
+        }
+      } catch (err) {
+        statusLine.textContent = "Error: " + err.message;
+      } finally {
+        aiBtn.disabled = false;
+      }
+    }
+
+    function clearAll() {
+      keys.forEach(function (k) {
+        state[k] = "";
+        inputs[k].value = "";
+        localStorage.removeItem("rf_" + k);
+      });
+      statusLine.textContent = "";
+      exportStatus.textContent = "Cleared saved data.";
+      syncPreview();
+    }
+
+    document.getElementById("root").append(landing, appbar, wrap, bnav);
+    syncPreview();
   </script>
 </body>
 </html>
