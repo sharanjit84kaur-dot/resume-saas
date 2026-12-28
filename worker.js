@@ -27,10 +27,10 @@ export default {
         }
       );
     }
-
     if (request.method === "GET" && url.pathname === "/icon.svg") {
+      const ns = "http://" + "www." + "w3.org/2000/svg";
       const svg =
-        '<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">' +
+        '<svg xmlns="' + ns + '" width="512" height="512" viewBox="0 0 512 512">' +
         '<rect width="512" height="512" rx="96" fill="#2563eb"/>' +
         '<text x="256" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="260" font-weight="700" fill="#ffffff">R</text>' +
         "</svg>";
@@ -38,6 +38,7 @@ export default {
         headers: { "Content-Type": "image/svg+xml" }
       });
     }
+
 
 
     if (request.method === "POST" && url.pathname === "/api/rewrite") {
