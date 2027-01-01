@@ -88,7 +88,29 @@
       #vPreview { display: block !important; }
       .wrap { max-width: none; padding: 0; }
       .sheet { border: none; box-shadow: none; padding: 0; }
+  }
+     :root { --accent: #2563eb; }
+    .role, .bnav button.active { color: var(--accent) !important; }
+    .btn-blue, .mark { background: var(--accent) !important; }
+    .swatches { display: flex; gap: 10px; margin: 10px 0 6px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
     }
+    .swatch.active { box-shadow: 0 0 0 2.5px #0f172a; transform: scale(1.08); }
+    .sheet.exec {
+      border-left: 12px solid var(--accent);
+      padding-left: 22px;
+    }
+    .sheet.exec h3 { color: var(--accent); border-bottom-color: var(--accent); }
+    .sheet.minimal h2 { font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .sheet.minimal .role { color: #334155 !important; }
+    .sheet.minimal h3 { border-bottom: 1px solid #0f172a; color: #0f172a; }
+    .sheet.minimal .chip { background: #ffffff; border: 1px solid #0f172a; border-radius: 2px; }
   </style>
 </head>
 <body>
@@ -510,6 +532,56 @@
 
     document.getElementById("root").append(landing, appbar, wrap, bnav);
     syncPreview();
+ </script>
+  <script>
+    (function () {
+      const colors = ["#2563eb", "#059669", "#881337", "#334155", "#111827"];
+      const savedColor = localStorage.getItem("rf_color") || colors[0];
+      document.documentElement.style.setProperty("--accent", savedColor);
+
+      const tplSelect = document.querySelector("#vExport select");
+      const sheetEl = document.getElementById("sheet") || document.querySelector("#vPreview .sheet");
+      if (!tplSelect || !sheetEl) return;
+
+      [["exec", "Executive (Accent Bar)"], ["minimal", "Minimal (Hairline B&W)"]].forEach(function (pair) {
+        const opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        tplSelect.appendChild(opt);
+      });
+
+      const applyStyle = function () {
+        const val = localStorage.getItem("rf_template") || tplSelect.value;
+        tplSelect.value = val;
+        sheetEl.classList.toggle("exec", val === "exec");
+        sheetEl.classList.toggle("minimal", val === "minimal");
+      };
+      tplSelect.addEventListener("change", applyStyle);
+      applyStyle();
+
+      const lbl = document.createElement("label");
+      lbl.textContent = "Accent Color";
+      const row = document.createElement("div");
+      row.className = "swatches";
+
+      colors.forEach(function (hex) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "swatch" + (hex === savedColor ? " active" : "");
+        dot.style.background = hex;
+        dot.onclick = function () {
+          localStorage.setItem("rf_color", hex);
+          document.documentElement.style.setProperty("--accent", hex);
+          row.querySelectorAll(".swatch").forEach(function (b) { b.classList.remove("active"); });
+          dot.classList.add("active");
+        };
+        row.appendChild(dot);
+      });
+
+      tplSelect.insertAdjacentElement("afterend", row);
+      tplSelect.insertAdjacentElement("afterend", lbl);
+    })();
   </script>
+
 </body>
 </html>
