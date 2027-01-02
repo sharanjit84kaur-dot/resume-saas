@@ -1675,6 +1675,228 @@
     renderTracker();
   })();
 </script>
+<script>
+  (function () {
+    const css = [
+      ".rf-dd-wrap{position:relative;display:inline-flex;align-items:center}",
+      ".rf-dd-menu{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(760px,94vw);background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.18);z-index:90;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}",
+      ".rf-dd-menu.open{display:grid}",
+      ".rf-dd-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:11px 13px;text-align:left;cursor:pointer;font:inherit}",
+      ".rf-dd-item:hover{border-color:#064e56;background:#f0fdfa}",
+      ".rf-dd-item strong{display:block;font-size:13.5px;color:#0f172a;margin-bottom:2px}",
+      ".rf-dd-item span{display:block;font-size:12px;color:#475569;line-height:1.4}",
+      ".rf-bento{max-width:1120px;margin:42px auto 22px;padding:0 22px}",
+      ".rf-bento-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}",
+      ".rf-bento-bot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}",
+      ".rf-bcard{background:#dce9e9;border:1px solid #c5dbdb;border-radius:18px;padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:175px}",
+      ".rf-bcard h3{margin:0 0 8px;font-size:19px;color:#064e56}",
+      ".rf-bcard p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#1e293b}",
+      ".rf-bcard button{align-self:flex-start;background:#f5c84c;color:#111827;border:none;border-radius:999px;padding:8px 16px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}",
+      ".rf-teal-band{background:#064e56;color:#fff;padding:52px 22px;margin:34px 0}",
+      ".rf-teal-grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}",
+      ".rf-tfeat h4{margin:0 0 8px;font-size:18px;color:#f5c84c}",
+      ".rf-tfeat p{margin:0;font-size:13.5px;line-height:1.6;color:#e2e8f0}",
+      ".rf-cmp-band{max-width:980px;margin:40px auto 24px;padding:0 22px}",
+      ".rf-cmp-band h2{text-align:center;font-size:clamp(26px,3.4vw,36px);margin:0 0 8px;color:#0f172a}",
+      ".rf-cmp-sub{text-align:center;font-size:14.5px;color:#475569;margin:0 0 22px}",
+      ".rf-cmp-wrap{overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#fff}",
+      ".rf-cmp{width:100%;border-collapse:collapse;font-size:13.5px}",
+      ".rf-cmp th,.rf-cmp td{padding:14px 16px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}",
+      ".rf-cmp th.rf-hi,.rf-cmp td.rf-hi{background:#064e56;color:#fff;border-bottom-color:rgba(255,255,255,.16)}",
+      "@media(max-width:860px){.rf-bento-top,.rf-bento-bot,.rf-teal-grid,.rf-dd-menu{grid-template-columns:1fr}}"
+    ].join("");
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
 
+    const landing = document.querySelector(".landing");
+    const anchor = document.querySelector(".faq-band");
+    if (!landing || !anchor) return;
+
+    function jumpTo(target) {
+      if (target === "tracker") {
+        const jt = document.querySelector(".jt-band");
+        if (jt) jt.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      if (target === "gallery") {
+        const gl = document.querySelector(".gallery-band");
+        if (gl) gl.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      landing.classList.add("hidden");
+      if (typeof loadSample === "function" && target !== "blank") {
+        loadSample();
+      }
+      if (typeof switchTab === "function") {
+        switchTab(target === "blank" ? "edit" : target);
+      }
+    }
+
+    const menuData = {
+      Tools: [
+        ["Resume Job Description Match", "Compare your draft against pasted job keywords.", "score"],
+        ["AI Bullet Point Rewriter", "Turn rough project notes into concise bullets.", "edit"],
+        ["Resume Keyword Scanner", "Highlight matched terms directly inside Preview.", "score"],
+        ["Job Application Tracker", "Organize saved roles, stages, and star ratings.", "tracker"]
+      ],
+      Resources: [
+        ["Resume Templates", "Switch between Modern, Classic, Executive, and Minimal.", "gallery"],
+        ["Cover Letter Starters", "Preview cover letter layouts and customize text.", "gallery"],
+        ["Design Controls", "Adjust accent color, line height, and alignment.", "export"],
+        ["Start Blank Draft", "Open a clean editor saved on your device.", "blank"]
+      ]
+    };
+
+    const navLinks = document.querySelector(".nav-links");
+    if (navLinks) {
+      const openMenus = {};
+      Object.keys(menuData).forEach(function (label) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-link";
+        btn.textContent = label + " ▾";
+
+        const panel = document.createElement("div");
+        panel.className = "rf-dd-menu";
+        menuData[label].forEach(function (entry) {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "rf-dd-item";
+          const strong = document.createElement("strong");
+          strong.textContent = entry.at(0);
+          const span = document.createElement("span");
+          span.textContent = entry.at(1);
+          item.append(strong, span);
+          item.onclick = function () {
+            panel.classList.remove("open");
+            jumpTo(entry.at(2));
+          };
+          panel.append(item);
+        });
+        document.body.appendChild(panel);
+        openMenus[label] = panel;
+
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          const willOpen = !panel.classList.contains("open");
+          Object.values(openMenus).forEach(function (m) { m.classList.remove("open"); });
+          if (willOpen) panel.classList.add("open");
+        };
+        navLinks.insertBefore(btn, navLinks.firstChild);
+      });
+
+      document.addEventListener("click", function () {
+        Object.values(openMenus).forEach(function (m) { m.classList.remove("open"); });
+      });
+    }
+
+    const bento = document.createElement("section");
+    bento.className = "rf-bento";
+    const bTop = document.createElement("div");
+    bTop.className = "rf-bento-top";
+    const bBot = document.createElement("div");
+    bBot.className = "rf-bento-bot";
+
+    function makeCard(title, desc, btnText, dest) {
+      const c = document.createElement("div");
+      c.className = "rf-bcard";
+      const top = document.createElement("div");
+      const h = document.createElement("h3");
+      h.textContent = title;
+      const p = document.createElement("p");
+      p.textContent = desc;
+      top.append(h, p);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = btnText;
+      b.onclick = function () { jumpTo(dest); };
+      c.append(top, b);
+      return c;
+    }
+
+    bTop.append(
+      makeCard("AI Bullet Rewriter", "Rewrite rough education and project notes into concise resume bullets using the built-in AI helper.", "Open Builder", "edit"),
+      makeCard("Resume Job Description Match", "Paste any job description to check detected sections, match percentage, and missing keywords.", "Check Match", "score")
+    );
+    bBot.append(
+      makeCard("Job Tracker", "Track positions, companies, salary notes, stage counts, and 1–5 star ratings.", "Open Tracker", "tracker"),
+      makeCard("Resume Templates", "Switch between Modern, Classic, Executive, and Minimal layouts with color swatches.", "Browse Templates", "gallery"),
+      makeCard("Cover Letter Starters", "Pick a starter cover letter card and customize it right inside the editor.", "View Starters", "gallery")
+    );
+    bento.append(bTop, bBot);
+
+    const tealBand = document.createElement("section");
+    tealBand.className = "rf-teal-band";
+    const tealGrid = document.createElement("div");
+    tealGrid.className = "rf-teal-grid";
+    [
+      ["Stage Pipeline", "Move saved applications across Bookmarked, Applying, Applied, Interviewing, and Negotiating."],
+      ["Excitement Rating", "Click 1 to 5 stars on every row to focus on the openings you care about most."],
+      ["Keyword Scan", "Compare words from a pasted job posting directly against your resume draft."],
+      ["Table View", "See job position, company, salary text, stage dropdown, and rating in one table."],
+      ["Bullet Toggles", "Check or uncheck individual resume bullets without deleting your saved text."],
+      ["Account Sync", "Sign up or log in to sync your saved resume settings with your account database."]
+    ].forEach(function (pair) {
+      const box = document.createElement("div");
+      box.className = "rf-tfeat";
+      const h4 = document.createElement("h4");
+      h4.textContent = pair.at(0);
+      const p = document.createElement("p");
+      p.textContent = pair.at(1);
+      box.append(h4, p);
+      tealGrid.append(box);
+    });
+    tealBand.append(tealGrid);
+
+    const cmpBand = document.createElement("section");
+    cmpBand.className = "rf-cmp-band";
+    const ch2 = document.createElement("h2");
+    ch2.textContent = "Job Tracker vs. Spreadsheet";
+    const csub = document.createElement("p");
+    csub.className = "rf-cmp-sub";
+    csub.textContent = "Keep job stages, ratings, and resume tailoring inside the same workspace.";
+    const cwrap = document.createElement("div");
+    cwrap.className = "rf-cmp-wrap";
+    const table = document.createElement("table");
+    table.className = "rf-cmp";
+    const thead = document.createElement("thead");
+    const htr = document.createElement("tr");
+    ["Part of your search", "ResumeFlow Tracker", "Spreadsheet"].forEach(function (label, idx) {
+      const th = document.createElement("th");
+      th.textContent = label;
+      if (idx === 1) th.className = "rf-hi";
+      htr.append(th);
+    });
+    thead.append(htr);
+    thead.append(htr);
+
+    const tbody = document.createElement("tbody");
+    [
+      ["Adding a job", "Enter position, company, and salary in one inline form.", "Create columns and format each new row manually."],
+      ["Stage totals", "Bookmarked, Applying, Applied, Interviewing, and Negotiating counters update automatically.", "Write and maintain COUNTIF formulas by hand."],
+      ["Priority rating", "Built-in clickable 1–5 star rating per row.", "Type numbers or set up custom conditional formatting."],
+      ["Resume & keywords", "Switch straight to your resume editor, templates, and keyword check in the same tab.", "Keep separate files and copy text between windows."]
+    ].forEach(function (r) {
+      const tr = document.createElement("tr");
+      r.forEach(function (cell, idx) {
+        const td = document.createElement("td");
+        td.textContent = cell;
+        if (idx === 1) td.className = "rf-hi";
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(thead, tbody);
+    cwrap.append(table);
+    cmpBand.append(ch2, csub, cwrap);
+
+    landing.insertBefore(bento, anchor);
+    landing.insertBefore(tealBand, anchor);
+    landing.insertBefore(cmpBand, anchor);
+  })();
+  </script>
 </body>
 </html>
+
+
