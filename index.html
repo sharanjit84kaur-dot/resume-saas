@@ -358,3 +358,282 @@
     const statusLine = mk("div", "status");
     const aiBtn = mk("button", "btn-main full", "AI Rewrite Bullets");
     aiBtn.onclick = runAI;
+    const bulletDeck = mk("div", "bullet-deck");
+    editCard.append(aboutBox, aiBtn, statusLine, bulletDeck);
+
+    const scoreCard = mk("div", "card");
+    scoreCard.append(mk("h2", "", "ATS Match & Keyword Check"));
+    const ringWrap = mk("div", "ring-wrap");
+    const ring = mk("div", "ring");
+    const ringNum = mk("span", "", "0%");
+    ring.append(ringNum);
+    const ringInfo = mk("div");
+    const hlLbl = mk("label");
+    hlLbl.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:6px;";
+    const hlCb = mk("input");
+    hlCb.type = "checkbox";
+    hlCb.style.width = "auto";
+    hlCb.checked = state.hl;
+    hlCb.onchange = function () {
+      state.hl = hlCb.checked;
+      localStorage.setItem("rf_hl", state.hl ? "1" : "0");
+      syncPreview();
+    };
+    hlLbl.append(hlCb, document.createTextNode("Highlight matched keywords in Preview"));
+    ringInfo.append(mk("strong", "", "Resume Match Score"), hlLbl);
+    ringWrap.append(ring, ringInfo);
+
+    scoreCard.append(ringWrap, mk("label", "", "Paste Target Job Description"));
+    const jdBox = mk("textarea");
+    jdBox.placeholder = "Paste a job posting to check matched and missing keywords...";
+    jdBox.value = state.jd;
+    jdBox.oninput = function () {
+      state.jd = jdBox.value;
+      localStorage.setItem("rf_jd", jdBox.value);
+      syncPreview();
+    };
+    inputs.jd = jdBox;
+    const scoreOut = mk("div");
+    scoreOut.style.marginTop = "12px";
+    scoreCard.append(jdBox, scoreOut);
+
+    const sheet = mk("div", "sheet");
+    const outName = mk("h2");
+    const outRole = mk("div", "role");
+    const outContact = mk("div", "contact");
+    const outSkills = mk("div", "chips");
+    const outAbout = mk("div");
+    sheet.append(
+      outName,
+      outRole,
+      outContact,
+      mk("h3", "", "Skills"),
+      outSkills,
+      mk("h3", "", "Education & Projects"),
+      outAbout
+    );
+
+    const tpl = mk("select");
+    [
+      { val: "modern", text: "Modern (Sans-serif)" },
+      { val: "classic", text: "Classic (Serif)" },
+      { val: "exec", text: "Executive (Accent Bar)" },
+      { val: "minimal", text: "Minimal (Hairline B&W)" }
+    ].forEach(function (pair) {
+      const opt = mk("option", "", pair.text);
+      opt.value = pair.val;
+      tpl.append(opt);
+    });
+    tpl.value = state.template;
+    tpl.onchange = function () {
+      state.template = tpl.value;
+      localStorage.setItem("rf_template", state.template);
+      syncPreview();
+    };
+
+    const swatchRow = mk("div", "swatches");
+    colors.forEach(function (hex) {
+      const dot = mk("button", hex === state.color ? "swatch active" : "swatch");
+      dot.type = "button";
+      dot.style.background = hex;
+      dot.onclick = function () {
+        state.color = hex;
+        localStorage.setItem("rf_color", hex);
+        rootStyle.setProperty("--accent", hex);
+        swatchRow.querySelectorAll(".swatch").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        dot.classList.add("active");
+      };
+      swatchRow.append(dot);
+    });
+
+    const lhLbl = mk("label", "", "Line Height (" + state.lh + ")");
+    const lhRange = mk("input");
+    lhRange.type = "range";
+    lhRange.min = "1.25";
+    lhRange.max = "1.85";
+    lhRange.step = "0.05";
+    lhRange.value = state.lh;
+    lhRange.oninput = function () {
+      state.lh = lhRange.value;
+      localStorage.setItem("rf_lh", state.lh);
+      rootStyle.setProperty("--lh", state.lh);
+      lhLbl.textContent = "Line Height (" + state.lh + ")";
+    };
+
+    const alignRow = mk("div", "align-row");
+    ["left", "center", "right"].forEach(function (pos) {
+      const b = mk(
+        "button",
+        pos === state.halign ? "align-btn active" : "align-btn",
+        pos.charAt(0).toUpperCase() + pos.slice(1)
+      );
+      b.type = "button";
+      b.onclick = function () {
+        state.halign = pos;
+        localStorage.setItem("rf_halign", pos);
+        rootStyle.setProperty("--halign", pos);
+        alignRow.querySelectorAll(".align-btn").forEach(function (x) {
+          x.classList.remove("active");
+        });
+        b.classList.add("active");
+      };
+      alignRow.append(b);
+    });
+
+    const exportStatus = mk("div", "status");
+    const pdfBtn = mk("button", "btn-main full", "Save / Print PDF");
+    pdfBtn.onclick = function () {
+      switchTab("preview");
+      setTimeout(function () { window.print(); }, 120);
+    };
+    const clearBtn = mk("button", "btn-out full", "Clear Saved Data");
+    clearBtn.onclick = clearAll;
+    const exportCard = mk("div", "card");
+    exportCard.append(
+      mk("h2", "", "Design & PDF Export"),
+      mk("label", "", "Template Style"),
+      tpl,
+      mk("label", "", "Accent Color"),
+      swatchRow,
+      lhLbl,
+      lhRange,
+      mk("label", "", "Header Alignment"),
+      alignRow,
+      pdfBtn,
+      clearBtn,
+      exportStatus
+    );
+
+    const vEdit = mk("div");
+    vEdit.id = "vEdit";
+    vEdit.append(editCard);
+    const vScore = mk("div", "hidden");
+    vScore.id = "vScore";
+    vScore.append(scoreCard);
+    const vPreview = mk("div", "hidden");
+    vPreview.id = "vPreview";
+    vPreview.append(sheet);
+    const vExport = mk("div", "hidden");
+    vExport.id = "vExport";
+    vExport.append(exportCard);
+
+    const wrap = mk("div", "wrap");
+    wrap.append(vEdit, vScore, vPreview, vExport);
+
+    const bnav = mk("div", "bnav");
+    const bEdit = mk("button", "active", "Build");
+    const bScore = mk("button", "", "Score");
+    const bPreview = mk("button", "", "Preview");
+    const bExport = mk("button", "", "Design");
+    bEdit.onclick = function () { switchTab("edit"); };
+    bScore.onclick = function () { switchTab("score"); };
+    bPreview.onclick = function () { switchTab("preview"); };
+    bExport.onclick = function () { switchTab("export"); };
+    bnav.append(bEdit, bScore, bPreview, bExport);
+
+    function switchTab(t) {
+      vEdit.classList.toggle("hidden", t !== "edit");
+      vScore.classList.toggle("hidden", t !== "score");
+      vPreview.classList.toggle("hidden", t !== "preview");
+      vExport.classList.toggle("hidden", t !== "export");
+      bEdit.classList.toggle("active", t === "edit");
+      bScore.classList.toggle("active", t === "score");
+      bPreview.classList.toggle("active", t === "preview");
+      bExport.classList.toggle("active", t === "export");
+      window.scrollTo(0, 0);
+    }
+
+    function getKeywords() {
+      const stop = ["with", "that", "this", "from", "your", "will", "have", "work", "team", "role", "years", "skills", "using", "into", "about"];
+      const matches = state.jd.toLowerCase().match(/[a-z0-9+#.-]{3,}/g);
+      const found = matches ? matches : new Array();
+      return found.filter(function (w, i, arr) {
+        return /^[a-z]/.test(w) && stop.indexOf(w) === -1 && arr.indexOf(w) === i;
+      }).slice(0, 20);
+    }
+
+    function appendHighlighted(target, text, kws) {
+      target.textContent = "";
+      if (!state.hl || !kws.length) {
+        target.textContent = text;
+        return;
+      }
+      const lower = text.toLowerCase();
+      let pos = 0;
+      while (pos < text.length) {
+        let bestIdx = -1;
+        let bestWord = "";
+        for (let i = 0; i < kws.length; i++) {
+          const idx = lower.indexOf(kws.at(i), pos);
+          if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
+            bestIdx = idx;
+            bestWord = kws.at(i);
+          }
+        }
+        if (bestIdx === -1) {
+          target.append(document.createTextNode(text.slice(pos)));
+          break;
+        }
+        if (bestIdx > pos) {
+          target.append(document.createTextNode(text.slice(pos, bestIdx)));
+        }
+        target.append(mk("mark", "kw", text.slice(bestIdx, bestIdx + bestWord.length)));
+        pos = bestIdx + bestWord.length;
+      }
+    }
+
+    function syncPreview() {
+      outName.textContent = state.name.trim() || "Your Name";
+      outRole.textContent = state.role.trim() || "Target Role";
+      outContact.textContent = state.contact.trim() || "City | Email";
+      sheet.classList.toggle("classic", state.template === "classic");
+      sheet.classList.toggle("exec", state.template === "exec");
+      sheet.classList.toggle("minimal", state.template === "minimal");
+      sheet.classList.toggle("nodiv", !state.dividers);
+
+      outSkills.textContent = "";
+      (state.skills || "Python, SQL, Excel").split(",").forEach(function (s) {
+        const clean = s.trim();
+        if (clean) outSkills.append(mk("span", "chip", clean));
+      });
+
+      const kws = getKeywords();
+      const raw = (state.about || "Add your degree and projects on Build, or tap Load Sample.").split("**").join("");
+      const allLines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+
+      bulletDeck.textContent = "";
+      outAbout.textContent = "";
+      let ul = null;
+
+      allLines.forEach(function (t) {
+        if (t.startsWith("- ") || t.startsWith("* ")) {
+          const bText = t.slice(2).trim();
+          const deckRow = mk("label", "b-item");
+          const cb = mk("input");
+          cb.type = "checkbox";
+          cb.checked = hiddenBullets.indexOf(bText) === -1;
+          cb.onchange = function () {
+            if (cb.checked) {
+              hiddenBullets = hiddenBullets.filter(function (x) { return x !== bText; });
+            } else if (hiddenBullets.indexOf(bText) === -1) {
+              hiddenBullets.push(bText);
+            }
+            localStorage.setItem("rf_hidden_bullets", JSON.stringify(hiddenBullets));
+            syncPreview();
+          };
+          deckRow.append(cb, document.createTextNode(bText));
+          bulletDeck.append(deckRow);
+
+          if (hiddenBullets.indexOf(bText) === -1) {
+            if (!ul) {
+              ul = mk("ul");
+              outAbout.append(ul);
+            }
+            const li = mk("li");
+            appendHighlighted(li, bText, kws);
+            ul.append(li);
+          }
+        } else {
+          ul = null;
