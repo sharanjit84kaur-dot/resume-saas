@@ -63,6 +63,59 @@ function sessionCookie(token, maxAge) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+ if (url.pathname === "/api/resume") {
+   if (!env.DB) {
+     return Response.json(
+       { error: "D1 binding DB is not configured." },
+       { status: 500 }
+     );
+   }
+   const token = readSessionToken(request);
+   if (!token) {
+     return Response.json({ error: "Not signed in." }, { status: 401 });
+   }
+   const now = Math.floor(Date.now() / 1000);
+   const session = await env.DB.prepare(
+     "SELECT user_id FROM sessions WHERE token = ? AND expires_at > ?"
+   )
+     .bind(token, now)
+     .first();
+   if (!session) {
+     return Response.json({ error: "Session expired." }, { status: 401 });
+   }
+
+   if (request.method === "GET") {
+     const row = await env.DB.prepare(
+       "SELECT data_json, updated_at FROM resumes WHERE user_id = ?"
+     )
+       .bind(session.user_id)
+       .first();
+     return Response.json({
+       data: row ? JSON.parse(row.data_json) : null,
+       updated_at: row ? row.updated_at : null
+     });
+   }
+
+   if (request.method === "POST") {
+     try {
+       const payload = JSON.stringify(await request.json());
+       if (payload.length > 50000) {
+         return Response.json(
+           { error: "Resume data is too large." },
+           { status: 413 }
+         );
+       }
+       await env.DB.prepare(
+         "INSERT INTO resumes (user_id, data_json, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET data_json = excluded.data_json, updated_at = CURRENT_TIMESTAMP"
+       )
+         .bind(session.user_id, payload)
+         .run();
+       return Response.json({ ok: true });
+     } catch (err) {
+       return Response.json({ error: err.message }, { status: 500 });
+     }
+   }
+ }
 
     if (request.method === "GET" && url.pathname === "/manifest.json") {
       return Response.json(
