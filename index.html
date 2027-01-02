@@ -122,3 +122,239 @@
     function mk(tag, cls, text) {
       const n = document.createElement(tag);
       if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    const keys = ["name", "role", "contact", "skills", "about", "jd"];
+    const colors = ["#034c53", "#2563eb", "#881337", "#334155", "#111827"];
+    let hiddenBullets = new Array();
+    try {
+      const savedHidden = JSON.parse(localStorage.getItem("rf_hidden_bullets") || "null");
+      if (Array.isArray(savedHidden)) hiddenBullets = savedHidden;
+    } catch (e) {
+      hiddenBullets = new Array();
+    }
+
+    const state = {
+      template: localStorage.getItem("rf_template") || "modern",
+      dividers: localStorage.getItem("rf_dividers") !== "off",
+      color: localStorage.getItem("rf_color") || colors.at(0),
+      lh: localStorage.getItem("rf_lh") || "1.5",
+      halign: localStorage.getItem("rf_halign") || "left",
+      hl: localStorage.getItem("rf_hl") === "1"
+    };
+    keys.forEach(function (k) {
+      state[k] = localStorage.getItem("rf_" + k) || "";
+    });
+
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--accent", state.color);
+    rootStyle.setProperty("--lh", state.lh);
+    rootStyle.setProperty("--halign", state.halign);
+
+    const landing = mk("div", "landing");
+    landing.append(mk("div", "banner", "Free ATS-friendly resume builder with AI bullet rewriting and live keyword scoring"));
+
+    const nav = mk("div", "nav");
+    const lBrand = mk("div", "brand");
+    lBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
+    const navLinks = mk("div", "nav-links");
+    const lnkScore = mk("button", "nav-link", "ATS Score");
+    lnkScore.onclick = function () { openEditor(true, "score"); };
+    const lnkTpl = mk("button", "nav-link", "Design");
+    lnkTpl.onclick = function () { openEditor(true, "export"); };
+    const navCta = mk("button", "btn-main", "Try for free");
+    navCta.onclick = function () { openEditor(true, "edit"); };
+    navLinks.append(lnkScore, lnkTpl, navCta);
+    nav.append(lBrand, navLinks);
+    landing.append(nav);
+
+    const hero = mk("div", "hero");
+    const hLeft = mk("div");
+    hLeft.append(
+      mk("h1", "", "Build, score, and tailor your resume in minutes."),
+      mk("p", "", "Toggle individual bullets, highlight matched job keywords, rewrite notes with AI, and export a clean PDF.")
+    );
+    const hBtns = mk("div", "btns");
+    const hStart = mk("button", "btn-main", "Create new resume");
+    hStart.onclick = function () { openEditor(true, "edit"); };
+    const hBlank = mk("button", "btn-out", "Start blank");
+    hBlank.onclick = function () { openEditor(false, "edit"); };
+    hBtns.append(hStart, hBlank);
+    hLeft.append(hBtns);
+
+    const heroMock = mk("div", "paper-mock dividers");
+    heroMock.append(
+      mk("h4", "", "Simran Kaur"),
+      mk("div", "sub", "Chandigarh | demo@example.com"),
+      mk("div", "sec", "Skills"),
+      mk("div", "", "Python, SQL, Pandas, HTML, CSS, Git"),
+      mk("div", "sec", "Projects"),
+      mk("div", "", "- Built a web resume builder with AI bullet rewriting and clean PDF export.")
+    );
+    hero.append(hLeft, heroMock);
+    landing.append(hero);
+
+    const darkBand = mk("div", "dark-band");
+    const bandIn = mk("div", "band-in");
+    const bandGrid = mk("div", "band-grid");
+    const stepCol = mk("div");
+    const sBuild = mk("div", "step-item active");
+    sBuild.append(mk("h3", "", "Build"), mk("p", "", "Check or uncheck individual bullets without deleting your saved notes."));
+    const sScore = mk("div", "step-item");
+    sScore.append(mk("h3", "", "Score"), mk("p", "", "Live match ring and keyword highlighter against any pasted job posting."));
+    const sTarget = mk("div", "step-item");
+    sTarget.append(mk("h3", "", "Design"), mk("p", "", "Switch templates, accent colors, header alignment, and line spacing."));
+    [sBuild, sScore, sTarget].forEach(function (item) {
+      item.onclick = function () {
+        [sBuild, sScore, sTarget].forEach(function (x) { x.classList.remove("active"); });
+        item.classList.add("active");
+      };
+    });
+    stepCol.append(sBuild, sScore, sTarget);
+
+    const previewCol = mk("div");
+    const divToggleRow = mk("label", "toggle-row");
+    const divCb = mk("input");
+    divCb.type = "checkbox";
+    divCb.style.width = "auto";
+    divCb.checked = state.dividers;
+    const bandMock = mk("div", state.dividers ? "paper-mock dividers" : "paper-mock");
+    divCb.onchange = function () {
+      state.dividers = divCb.checked;
+      localStorage.setItem("rf_dividers", state.dividers ? "on" : "off");
+      bandMock.classList.toggle("dividers", state.dividers);
+      syncPreview();
+    };
+    divToggleRow.append(divCb, document.createTextNode("Show section dividers"));
+    bandMock.append(
+      mk("h4", "", "Simran Kaur"),
+      mk("div", "sub", "Junior Python Developer | Chandigarh"),
+      mk("div", "sec", "Education"),
+      mk("div", "", "B.Tech in Computer Science (Final Year)"),
+      mk("div", "sec", "Projects"),
+      mk("div", "", "- Created a SQL marks tracker script for semester summaries.")
+    );
+    previewCol.append(divToggleRow, bandMock);
+    bandGrid.append(stepCol, previewCol);
+    bandIn.append(bandGrid);
+    darkBand.append(bandIn);
+    landing.append(darkBand);
+
+    const faqBand = mk("div", "faq-band");
+    const faqCard = mk("div", "faq-card");
+    faqCard.append(
+      mk("h3", "", "Is my resume information safe with ResumeFlow?"),
+      mk("p", "", "ResumeFlow saves your drafts locally on your device instead of storing them in a user database:")
+    );
+    const faqList = mk("ul");
+    [
+      "Stored on your device — Inputs auto-save inside your browser local storage.",
+      "You control your data — Print to PDF or clear all saved fields anytime.",
+      "AI rewrite requests — Clicking AI Rewrite Bullets sends your notes through our server route to the Gemini API."
+    ].forEach(function (line) {
+      faqList.append(mk("li", "", line));
+    });
+    faqCard.append(faqList, mk("p", "", "Avoid entering passwords or government ID numbers into resume fields."));
+    const ctaWrap = mk("div", "cta-center");
+    const ctaBtn = mk("button", "btn-main", "Start building for free");
+    ctaBtn.onclick = function () { openEditor(true, "edit"); };
+    ctaWrap.append(ctaBtn);
+    faqBand.append(faqCard, ctaWrap, mk("p", "faq-note", "Match percentages compare words pasted into your job description box against your draft."));
+    landing.append(faqBand);
+
+    const footer = mk("footer", "burgundy-footer");
+    const fGrid = mk("div", "footer-grid");
+    const footerCols = [
+      {
+        h: "Tools",
+        items: [
+          { label: "AI Resume Builder", tab: "edit", sample: true },
+          { label: "ATS Keyword Match", tab: "score", sample: true },
+          { label: "Live Preview", tab: "preview", sample: true }
+        ]
+      },
+      {
+        h: "Templates",
+        items: [
+          { label: "Modern Sans", tab: "export", sample: true },
+          { label: "Classic Serif", tab: "export", sample: true },
+          { label: "Executive Bar", tab: "export", sample: true }
+        ]
+      },
+      {
+        h: "Workflow",
+        items: [
+          { label: "Load Sample", tab: "preview", sample: true },
+          { label: "Start Blank", tab: "edit", sample: false },
+          { label: "Print / PDF", tab: "export", sample: true }
+        ]
+      },
+      {
+        h: "App",
+        items: [
+          { label: "Back to Top", tab: "top", sample: false },
+          { label: "Open Editor", tab: "edit", sample: false },
+          { label: "Design Controls", tab: "export", sample: false }
+        ]
+      }
+    ];
+    footerCols.forEach(function (col) {
+      const box = mk("div", "footer-col");
+      box.append(mk("h4", "", col.h));
+      col.items.forEach(function (it) {
+        const b = mk("button", "", it.label);
+        b.onclick = function () {
+          if (it.tab === "top") landing.scrollTo({ top: 0, behavior: "smooth" });
+          else openEditor(it.sample, it.tab);
+        };
+        box.append(b);
+      });
+      fGrid.append(box);
+    });
+    footer.append(fGrid);
+    landing.append(footer);
+
+    const appbar = mk("div", "appbar");
+    const topBrand = mk("button", "brand");
+    topBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
+    topBrand.onclick = function () { landing.classList.remove("hidden"); };
+    const topSample = mk("button", "btn-out", "Load Sample");
+    topSample.onclick = function () { loadSample(); switchTab("preview"); };
+    appbar.append(topBrand, topSample);
+
+    const inputs = {};
+    const editCard = mk("div", "card");
+    editCard.append(mk("h2", "", "Your Resume Profile"));
+    [
+      { key: "name", label: "Full Name", ph: "Simran Kaur" },
+      { key: "role", label: "Target Job Role", ph: "Junior Python Developer" },
+      { key: "contact", label: "Contact Info", ph: "Chandigarh | demo@example.com" },
+      { key: "skills", label: "Skills (comma-separated)", ph: "Python, SQL, Excel, Git" }
+    ].forEach(function (d) {
+      editCard.append(mk("label", "", d.label));
+      const inp = mk("input");
+      inp.placeholder = d.ph;
+      inp.value = state[d.key];
+      inp.oninput = function () {
+        state[d.key] = inp.value;
+        localStorage.setItem("rf_" + d.key, inp.value);
+        syncPreview();
+      };
+      inputs[d.key] = inp;
+      editCard.append(inp);
+    });
+    editCard.append(mk("label", "", "Education & Projects"));
+    const aboutBox = mk("textarea");
+    aboutBox.placeholder = "B.Tech CSE final year. Built a student attendance tracker in Python and SQL.";
+    aboutBox.value = state.about;
+    aboutBox.oninput = function () {
+      state.about = aboutBox.value;
+      localStorage.setItem("rf_about", aboutBox.value);
+      syncPreview();
+    };
+    inputs.about = aboutBox;
+    const statusLine = mk("div", "status");
+    const aiBtn = mk("button", "btn-main full", "AI Rewrite Bullets");
+    aiBtn.onclick = runAI;
