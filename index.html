@@ -1445,6 +1445,236 @@
     document.addEventListener("change", schedulePush);
   })();
 </script>
+<script>
+  (function () {
+    const css = [
+      ".jt-band{max-width:1120px;margin:48px auto 18px;padding:0 22px;display:grid;grid-template-columns:.9fr 1.15fr;gap:32px;align-items:center}",
+      ".jt-kicker{font-size:13.5px;font-weight:700;color:#475569;margin-bottom:8px}",
+      ".jt-left h2{margin:0 0 12px;font-size:clamp(28px,3.8vw,42px);line-height:1.1;color:#064e56}",
+      ".jt-left p{margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569}",
+      ".jt-points{display:grid;gap:12px;margin-bottom:22px}",
+      ".jt-pt strong{display:block;font-size:14px;color:#0f172a}",
+      ".jt-pt span{font-size:13px;color:#64748b}",
+      ".jt-stage{background:#064e56;border-radius:24px;padding:22px;box-shadow:0 18px 44px rgba(6,78,86,.2)}",
+      ".jt-panel{background:#fff;color:#0f172a;border-radius:14px;padding:16px;overflow-x:auto}",
+      ".jt-counts{display:grid;grid-template-columns:repeat(5,minmax(78px,1fr));gap:8px;margin-bottom:14px;text-align:center}",
+      ".jt-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px}",
+      ".jt-stat b{display:block;font-size:16px;color:#0f172a}",
+      ".jt-stat small{font-size:9.5px;font-weight:700;color:#64748b;letter-spacing:.04em}",
+      ".jt-form{display:grid;grid-template-columns:1.2fr 1fr .8fr auto;gap:8px;margin-bottom:12px}",
+      ".jt-form input{padding:8px 10px;font-size:12.5px;border-radius:8px}",
+      ".jt-add{background:#064e56;color:#fff;border:none;border-radius:8px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}",
+      ".jt-table{width:100%;border-collapse:collapse;font-size:12px}",
+      ".jt-table th{text-align:left;font-size:11px;color:#64748b;padding:7px 6px;border-bottom:1px solid #e2e8f0}",
+      ".jt-table td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}",
+      ".jt-table select{padding:4px 6px;font-size:11.5px;border-radius:6px;width:auto}",
+      ".jt-stars{display:inline-flex;gap:1px}",
+      ".jt-star{background:none;border:none;padding:0;font-size:14px;line-height:1;color:#cbd5e1;cursor:pointer}",
+      ".jt-star.on{color:#f59e0b}",
+      ".jt-del{background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;padding:0 4px}",
+      "@media(max-width:900px){.jt-band{grid-template-columns:1fr}.jt-form{grid-template-columns:1fr 1fr}}"
+    ].join("");
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    const stages = ["Bookmarked", "Applying", "Applied", "Interviewing", "Negotiating"];
+    const defaults = [
+      { role: "Junior Python Developer", company: "Sample Tech", pay: "4.5 LPA", status: "Bookmarked", stars: 4 },
+      { role: "SQL Data Analyst", company: "Demo Analytics", pay: "5.0 LPA", status: "Applied", stars: 5 },
+      { role: "Web Support Intern", company: "Cloud Studio", pay: "15k / mo", status: "Interviewing", stars: 4 }
+    ];
+
+    let jobs = defaults.slice();
+    try {
+      const saved = JSON.parse(localStorage.getItem("rf_jobs") || "null");
+      if (Array.isArray(saved) && saved.length) jobs = saved;
+    } catch (e) {}
+
+    function saveJobs() {
+      localStorage.setItem("rf_jobs", JSON.stringify(jobs));
+    }
+
+    const target = document.querySelector(".gallery-band") || document.querySelector(".faq-band");
+    const landing = document.querySelector(".landing");
+    if (!target || !landing) return;
+
+    const band = document.createElement("section");
+    band.className = "jt-band";
+
+    const left = document.createElement("div");
+    left.className = "jt-left";
+    const kicker = document.createElement("div");
+    kicker.className = "jt-kicker";
+    kicker.textContent = "Job Application Tracker";
+    const h2 = document.createElement("h2");
+    h2.textContent = "Track & Organize Your Job Search";
+    const desc = document.createElement("p");
+    desc.textContent = "Keep every application in one place, update stages as you apply, and rate how excited you are about each role.";
+
+    const pts = document.createElement("div");
+    pts.className = "jt-points";
+    [
+      ["Save jobs as you browse", "Add role title, company, and salary range in seconds."],
+      ["Track every application stage", "Move rows across Bookmarked, Applying, Applied, Interviewing, and Negotiating."],
+      ["Rate your excitement", "Click 1 to 5 stars to prioritize the applications that matter most."]
+    ].forEach(function (pair) {
+      const p = document.createElement("div");
+      p.className = "jt-pt";
+      const s1 = document.createElement("strong");
+      s1.textContent = pair.at(0);
+      const s2 = document.createElement("span");
+      s2.textContent = pair.at(1);
+      p.append(s1, s2);
+      pts.append(p);
+    });
+
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "btn-main";
+    cta.textContent = "Add a Job Below";
+    left.append(kicker, h2, desc, pts, cta);
+
+    const stage = document.createElement("div");
+    stage.className = "jt-stage";
+    const panel = document.createElement("div");
+    panel.className = "jt-panel";
+
+    const countsRow = document.createElement("div");
+    countsRow.className = "jt-counts";
+
+    const form = document.createElement("form");
+    form.className = "jt-form";
+    const inRole = document.createElement("input");
+    inRole.placeholder = "Job Position";
+    inRole.required = true;
+    const inCo = document.createElement("input");
+    inCo.placeholder = "Company";
+    inCo.required = true;
+    const inPay = document.createElement("input");
+    inPay.placeholder = "Salary (optional)";
+    const addBtn = document.createElement("button");
+    addBtn.type = "submit";
+    addBtn.className = "jt-add";
+    addBtn.textContent = "+ Add";
+    form.append(inRole, inCo, inPay, addBtn);
+
+    cta.onclick = function () {
+      inRole.focus();
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    const table = document.createElement("table");
+    table.className = "jt-table";
+    const thead = document.createElement("thead");
+    const hrow = document.createElement("tr");
+    ["Job Position", "Company", "Salary", "Status", "Excitement", ""].forEach(function (label) {
+      const th = document.createElement("th");
+      th.textContent = label;
+      hrow.append(th);
+    });
+    thead.append(hrow);
+    const tbody = document.createElement("tbody");
+    table.append(thead, tbody);
+
+    function renderTracker() {
+      countsRow.textContent = "";
+      stages.forEach(function (stName) {
+        const count = jobs.filter(function (j) { return j.status === stName; }).length;
+        const box = document.createElement("div");
+        box.className = "jt-stat";
+        const b = document.createElement("b");
+        b.textContent = String(count);
+        const sm = document.createElement("small");
+        sm.textContent = stName.toUpperCase();
+        box.append(b, sm);
+        countsRow.append(box);
+      });
+
+      tbody.textContent = "";
+      jobs.forEach(function (job, idx) {
+        const tr = document.createElement("tr");
+
+        const tdRole = document.createElement("td");
+        tdRole.textContent = job.role;
+        const tdCo = document.createElement("td");
+        tdCo.textContent = job.company;
+        const tdPay = document.createElement("td");
+        tdPay.textContent = job.pay || "-";
+
+        const tdStatus = document.createElement("td");
+        const sel = document.createElement("select");
+        stages.forEach(function (s) {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          sel.append(opt);
+        });
+        sel.value = job.status;
+        sel.onchange = function () {
+          job.status = sel.value;
+          saveJobs();
+          renderTracker();
+        };
+        tdStatus.append(sel);
+
+        const tdStars = document.createElement("td");
+        const starBox = document.createElement("div");
+        starBox.className = "jt-stars";
+        for (let n = 1; n <= 5; n++) {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = n <= (job.stars || 0) ? "jt-star on" : "jt-star";
+          sb.textContent = "★";
+          sb.onclick = function () {
+            job.stars = n;
+            saveJobs();
+            renderTracker();
+          };
+          starBox.append(sb);
+        }
+        tdStars.append(starBox);
+
+        const tdDel = document.createElement("td");
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "jt-del";
+        del.textContent = "×";
+        del.onclick = function () {
+          jobs.splice(idx, 1);
+          saveJobs();
+          renderTracker();
+        };
+        tdDel.append(del);
+
+        tr.append(tdRole, tdCo, tdPay, tdStatus, tdStars, tdDel);
+        tbody.append(tr);
+      });
+    }
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      jobs.unshift({
+        role: inRole.value.trim(),
+        company: inCo.value.trim(),
+        pay: inPay.value.trim(),
+        status: "Bookmarked",
+        stars: 3
+      });
+      inRole.value = "";
+      inCo.value = "";
+      inPay.value = "";
+      saveJobs();
+      renderTracker();
+    };
+
+    panel.append(countsRow, form, table);
+    stage.append(panel);
+    band.append(left, stage);
+    landing.insertBefore(band, target);
+    renderTracker();
+  })();
+</script>
 
 </body>
 </html>
