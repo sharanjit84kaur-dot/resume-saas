@@ -637,3 +637,113 @@
           }
         } else {
           ul = null;
+          const clean = t.replace(/[:#]/g, "").trim();
+          const up = clean.toUpperCase();
+          const isHead =
+            clean.length < 32 &&
+            ["EDUCATION", "PROJECTS", "EXPERIENCE", "CERTIFICATES"].some(function (h) {
+              return up.startsWith(h);
+            });
+          outAbout.append(mk(isHead ? "div" : "p", isHead ? "subhead" : "", isHead ? clean : t));
+        }
+      });
+
+      scoreOut.textContent = "";
+      const profile = (state.name + " " + state.role + " " + state.contact + " " + state.skills + " " + state.about).toLowerCase();
+      const checks = [
+        { label: "Name", ok: Boolean(state.name.trim()) },
+        { label: "Contact Info", ok: Boolean(state.contact.trim()) },
+        { label: "Skills", ok: Boolean(state.skills.trim()) },
+        { label: "Education & Projects", ok: Boolean(state.about.trim()) }
+      ];
+      checks.forEach(function (c) {
+        scoreOut.append(mk("div", c.ok ? "check-row" : "check-row warn", c.label + (c.ok ? " — Detected" : " — Missing")));
+      });
+      const basePts = checks.filter(function (c) { return c.ok; }).length * 10;
+      const matched = kws.filter(function (w) { return profile.indexOf(w) !== -1; });
+      const missing = kws.filter(function (w) { return profile.indexOf(w) === -1; });
+      const kwPts = kws.length ? Math.round((matched.length / kws.length) * 60) : 40;
+      const total = Math.min(100, basePts + kwPts);
+      ring.style.setProperty("--pct", String(total));
+      ringNum.textContent = total + "%";
+      if (kws.length) {
+        scoreOut.append(mk("p", "", "Job keyword match: " + matched.length + " of " + kws.length));
+        if (missing.length) {
+          scoreOut.append(mk("p", "status", "Missing (add only if true for you): " + missing.slice(0, 10).join(", ")));
+        }
+      }
+    }
+
+    function loadSample() {
+      const sample = {
+        name: "Simran Kaur",
+        role: "Junior Python Developer",
+        contact: "Chandigarh | demo@example.com",
+        skills: "Python, SQL, Pandas, HTML, CSS, Git",
+        about: "EDUCATION\n- B.Tech in Computer Science (Final Year)\nPROJECTS\n- Built a resume web app with HTML, CSS, and Cloudflare Workers.\n- Built a SQL script to organize semester marks.",
+        jd: "Looking for a junior developer skilled in Python, SQL, Git, HTML, CSS, and REST APIs."
+      };
+      hiddenBullets = new Array();
+      localStorage.removeItem("rf_hidden_bullets");
+      keys.forEach(function (k) {
+        state[k] = sample[k];
+        inputs[k].value = sample[k];
+        localStorage.setItem("rf_" + k, sample[k]);
+      });
+      syncPreview();
+    }
+
+    function openEditor(withSample, tab) {
+      landing.classList.add("hidden");
+      if (withSample) loadSample();
+      switchTab(tab || "edit");
+    }
+
+    async function runAI() {
+      if (!state.about.trim()) {
+        statusLine.textContent = "Add a few notes under Education & Projects first.";
+        return;
+      }
+      aiBtn.disabled = true;
+      statusLine.textContent = "Rewriting bullets with AI...";
+      try {
+        const res = await fetch("/api/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role: state.role, skills: state.skills, about: state.about })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        if (data.rewritten) {
+          state.about = data.rewritten;
+          inputs.about.value = data.rewritten;
+          localStorage.setItem("rf_about", data.rewritten);
+          syncPreview();
+          statusLine.textContent = "Updated.";
+          switchTab("preview");
+        }
+      } catch (err) {
+        statusLine.textContent = "Error: " + err.message;
+      } finally {
+        aiBtn.disabled = false;
+      }
+    }
+
+    function clearAll() {
+      hiddenBullets = new Array();
+      localStorage.removeItem("rf_hidden_bullets");
+      keys.forEach(function (k) {
+        state[k] = "";
+        inputs[k].value = "";
+        localStorage.removeItem("rf_" + k);
+      });
+      statusLine.textContent = "";
+      exportStatus.textContent = "Cleared saved data.";
+      syncPreview();
+    }
+
+    document.getElementById("root").append(landing, appbar, wrap, bnav);
+    syncPreview();
+  </script>
+</body>
+</html>
