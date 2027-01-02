@@ -1182,6 +1182,198 @@
     });
   })();
 </script>
+<script>
+  (function () {
+    const css = [
+      ".rf-auth-btn{background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}",
+      ".rf-auth-btn:hover{border-color:#034c53;color:#034c53}",
+      ".rf-modal-bg{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);display:none;place-items:center;padding:16px}",
+      ".rf-modal-bg.open{display:grid}",
+      ".rf-modal{width:100%;max-width:380px;background:#fff;color:#0f172a;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.28)}",
+      ".rf-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}",
+      ".rf-modal-head h3{margin:0;font-size:18px}",
+      ".rf-close{background:none;border:none;font-size:22px;line-height:1;color:#64748b;cursor:pointer;padding:2px 6px}",
+      ".rf-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px;margin-bottom:12px}",
+      ".rf-mode-btn{background:none;border:none;border-radius:7px;padding:8px;font:inherit;font-size:13px;font-weight:700;color:#475569;cursor:pointer}",
+      ".rf-mode-btn.active{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}",
+      ".rf-auth-msg{font-size:12.5px;min-height:18px;margin-top:10px;color:#991b1b}",
+      ".rf-auth-msg.ok{color:#065f46}"
+    ].join("");
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    let mode = "login";
+    let currentUser = null;
+    const triggers = [];
+
+    function addTrigger(parent, beforeEl) {
+      if (!parent) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "rf-auth-btn";
+      b.textContent = "Sign In";
+      b.onclick = openModal;
+      if (beforeEl) parent.insertBefore(b, beforeEl);
+      else parent.appendChild(b);
+      triggers.push(b);
+    }
+
+    const navLinks = document.querySelector(".nav-links");
+    addTrigger(navLinks, navLinks ? navLinks.firstChild : null);
+    const appbar = document.querySelector(".appbar");
+    addTrigger(appbar, appbar ? appbar.lastChild : null);
+
+    const bg = document.createElement("div");
+    bg.className = "rf-modal-bg";
+    const box = document.createElement("div");
+    box.className = "rf-modal";
+
+    const head = document.createElement("div");
+    head.className = "rf-modal-head";
+    const title = document.createElement("h3");
+    title.textContent = "Account";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "rf-close";
+    closeBtn.textContent = "×";
+    closeBtn.onclick = function () { bg.classList.remove("open"); };
+    head.append(title, closeBtn);
+
+    const formView = document.createElement("form");
+    const modeRow = document.createElement("div");
+    modeRow.className = "rf-mode-row";
+    const mLogin = document.createElement("button");
+    mLogin.type = "button";
+    mLogin.className = "rf-mode-btn active";
+    mLogin.textContent = "Log In";
+    const mSignup = document.createElement("button");
+    mSignup.type = "button";
+    mSignup.className = "rf-mode-btn";
+    mSignup.textContent = "Sign Up";
+    modeRow.append(mLogin, mSignup);
+
+    const emailLbl = document.createElement("label");
+    emailLbl.textContent = "Email";
+    const emailInp = document.createElement("input");
+    emailInp.type = "email";
+    emailInp.required = true;
+    emailInp.placeholder = "you@example.com";
+
+    const passLbl = document.createElement("label");
+    passLbl.textContent = "Password (min 6 characters)";
+    const passInp = document.createElement("input");
+    passInp.type = "password";
+    passInp.required = true;
+    passInp.minLength = 6;
+    passInp.placeholder = "••••••";
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.className = "btn-main full";
+    submitBtn.textContent = "Log In";
+
+    const msg = document.createElement("div");
+    msg.className = "rf-auth-msg";
+    formView.append(modeRow, emailLbl, emailInp, passLbl, passInp, submitBtn, msg);
+
+    const accountView = document.createElement("div");
+    accountView.style.display = "none";
+    const signedText = document.createElement("p");
+    signedText.style.cssText = "font-size:14px;color:#334155;margin:4px 0 14px;";
+    const logoutBtn = document.createElement("button");
+    logoutBtn.type = "button";
+    logoutBtn.className = "btn-out full";
+    logoutBtn.textContent = "Log Out";
+    accountView.append(signedText, logoutBtn);
+
+    box.append(head, formView, accountView);
+    bg.appendChild(box);
+    bg.onclick = function (e) {
+      if (e.target === bg) bg.classList.remove("open");
+    };
+    document.body.appendChild(bg);
+
+    function setMode(next) {
+      mode = next;
+      mLogin.classList.toggle("active", mode === "login");
+      mSignup.classList.toggle("active", mode === "signup");
+      submitBtn.textContent = mode === "login" ? "Log In" : "Create Account";
+      msg.textContent = "";
+      msg.className = "rf-auth-msg";
+    }
+    mLogin.onclick = function () { setMode("login"); };
+    mSignup.onclick = function () { setMode("signup"); };
+
+    function renderUser(user) {
+      currentUser = user || null;
+      triggers.forEach(function (b) {
+        b.textContent = currentUser ? currentUser.email.split("@")[0] : "Sign In";
+      });
+      if (currentUser) {
+        formView.style.display = "none";
+        accountView.style.display = "block";
+        signedText.textContent = "Signed in as " + currentUser.email;
+        title.textContent = "Your Account";
+      } else {
+        formView.style.display = "block";
+        accountView.style.display = "none";
+        title.textContent = mode === "login" ? "Log In" : "Sign Up";
+      }
+    }
+
+    function openModal() {
+      msg.textContent = "";
+      renderUser(currentUser);
+      bg.classList.add("open");
+    }
+
+    formView.onsubmit = async function (e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      msg.className = "rf-auth-msg";
+      msg.textContent = "Please wait...";
+      try {
+        const res = await fetch(
+          mode === "login" ? "/api/auth/login" : "/api/auth/signup",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: emailInp.value.trim(),
+              password: passInp.value
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Authentication failed");
+        passInp.value = "";
+        renderUser(data.user);
+        bg.classList.remove("open");
+      } catch (err) {
+        msg.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    logoutBtn.onclick = async function () {
+      logoutBtn.disabled = true;
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+        renderUser(null);
+        bg.classList.remove("open");
+      } finally {
+        logoutBtn.disabled = false;
+      }
+    };
+
+    fetch("/api/auth/me")
+      .then(function (r) { return r.json(); })
+      .then(function (d) { renderUser(d && d.user ? d.user : null); })
+      .catch(function () {});
+  })();
+</script>
 
 </body>
 </html>
