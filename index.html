@@ -1036,6 +1036,112 @@
     document.head.appendChild(tag);
   })();
 </script>
+<script>
+  (function () {
+    const css = [
+      ".gallery-grid{align-items:stretch}",
+      ".tpl-card{min-height:560px;padding:24px 22px 62px;font-size:9.5px;line-height:1.42;overflow:hidden}",
+      ".tpl-card h4{font-size:15px;letter-spacing:.01em}",
+      ".tpl-card .tpl-meta{font-size:8.5px;margin-bottom:8px;padding-bottom:7px}",
+      ".tpl-card .tpl-sec{font-size:8.5px;margin:10px 0 4px;padding-bottom:2px}",
+      ".tpl-card .tpl-role{font-weight:700;font-size:9.5px;color:#0f172a;margin-top:6px}",
+      ".tpl-card .tpl-org{font-size:8.8px;color:#475569;margin-bottom:3px}",
+      ".tpl-card ul{margin:2px 0 6px 14px;padding:0;text-align:left}",
+      ".tpl-card li{margin-bottom:3px}",
+      ".tpl-use{top:auto;bottom:16px;transform:translateX(-50%)}"
+    ].join("");
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    const blocks = [
+      {
+        summary: "Final-year Computer Science student building Python automation scripts, SQL reporting queries, and lightweight web apps.",
+        roles: [
+          {
+            title: "Python & Web Project · Self-Directed",
+            org: "ResumeFlow Web App · Chandigarh",
+            bullets: [
+              "Built a browser-based resume builder with live preview, section toggles, and print-to-PDF export.",
+              "Connected a serverless Cloudflare Worker route to rewrite rough project notes into bullet points.",
+              "Added local storage auto-save so edits stay on the device across page refreshes."
+            ]
+          },
+          {
+            title: "SQL Data Project · Coursework",
+            org: "Semester Marks & Attendance Tracker",
+            bullets: [
+              "Structured student attendance and exam tables in SQL to replace manual spreadsheet lookups.",
+              "Wrote summary queries to group subject scores and flag low-attendance rows quickly."
+            ]
+          },
+          {
+            title: "College Coding Club · Member",
+            org: "Peer Practice Sessions",
+            bullets: [
+              "Helped classmates debug basic Python loops, CSV file scripts, and Git commits."
+            ]
+          }
+        ],
+        edu: "B.Tech in Computer Science · Skills: Python, SQL, Pandas, HTML, CSS, Git"
+      }
+    ];
+
+    function enrichCards() {
+      const cards = document.querySelectorAll(".gallery-grid .tpl-card");
+      if (!cards.length) return;
+      cards.forEach(function (card) {
+        if (card.dataset.full === "1") return;
+        const btn = card.querySelector(".tpl-use");
+        const h4 = card.querySelector("h4");
+        const meta = card.querySelector(".tpl-meta");
+        if (!btn || !h4 || !meta) return;
+        card.dataset.full = "1";
+
+        const data = blocks[0];
+        card.textContent = "";
+        card.append(h4, meta);
+
+        const sumP = document.createElement("p");
+        sumP.textContent = data.summary;
+        card.append(sumP);
+
+        const sec = document.createElement("div");
+        sec.className = "tpl-sec";
+        sec.textContent = "Projects & Experience";
+        card.append(sec);
+
+        data.roles.forEach(function (r) {
+          const rt = document.createElement("div");
+          rt.className = "tpl-role";
+          rt.textContent = r.title;
+          const ro = document.createElement("div");
+          ro.className = "tpl-org";
+          ro.textContent = r.org;
+          const ul = document.createElement("ul");
+          r.bullets.forEach(function (b) {
+            const li = document.createElement("li");
+            li.textContent = b;
+            ul.append(li);
+          });
+          card.append(rt, ro, ul);
+        });
+
+        const eduSec = document.createElement("div");
+        eduSec.className = "tpl-sec";
+        eduSec.textContent = "Education & Skills";
+        const eduP = document.createElement("p");
+        eduP.textContent = data.edu;
+        card.append(eduSec, eduP, btn);
+      });
+    }
+
+    enrichCards();
+    document.addEventListener("click", function () {
+      setTimeout(enrichCards, 40);
+    });
+  })();
+</script>
 
 </body>
 </html>
