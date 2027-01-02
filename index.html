@@ -1374,6 +1374,77 @@
       .catch(function () {});
   })();
 </script>
+<script>
+  (function () {
+    const syncKeys = [
+      "rf_name",
+      "rf_role",
+      "rf_contact",
+      "rf_skills",
+      "rf_about",
+      "rf_jd",
+      "rf_template",
+      "rf_color",
+      "rf_lh",
+      "rf_halign",
+      "rf_dividers",
+      "rf_hl",
+      "rf_hidden_bullets"
+    ];
+    let timer = null;
+
+    function collectLocal() {
+      const out = {};
+      syncKeys.forEach(function (k) {
+        const v = localStorage.getItem(k);
+        if (v !== null) out[k] = v;
+      });
+      return out;
+    }
+
+    function pushCloud() {
+      fetch("/api/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collectLocal())
+      }).catch(function () {});
+    }
+
+    function schedulePush() {
+      clearTimeout(timer);
+      timer = setTimeout(pushCloud, 900);
+    }
+
+    fetch("/api/resume")
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (res) {
+        if (res && res.data && typeof res.data === "object") {
+          let changed = false;
+          syncKeys.forEach(function (k) {
+            if (
+              typeof res.data[k] === "string" &&
+              localStorage.getItem(k) !== res.data[k]
+            ) {
+              localStorage.setItem(k, res.data[k]);
+              changed = true;
+            }
+          });
+          if (changed && !sessionStorage.getItem("rf_synced_once")) {
+            sessionStorage.setItem("rf_synced_once", "1");
+            location.reload();
+          }
+        } else if (res && res.data === null) {
+          pushCloud();
+        }
+      })
+      .catch(function () {});
+
+    document.addEventListener("input", schedulePush);
+    document.addEventListener("change", schedulePush);
+  })();
+</script>
 
 </body>
 </html>
