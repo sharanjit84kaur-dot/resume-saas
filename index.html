@@ -1040,7 +1040,7 @@
   (function () {
     const css = [
       ".gallery-grid{align-items:stretch}",
-      ".tpl-card{min-height:560px;padding:24px 22px 62px;font-size:9.5px;line-height:1.42;overflow:hidden}",
+      ".tpl-card{min-height:560px;padding:24px 22px 62px;font-size:9.8px;line-height:1.48;overflow:hidden}",
       ".tpl-card h4{font-size:15px;letter-spacing:.01em}",
       ".tpl-card .tpl-meta{font-size:8.5px;margin-bottom:8px;padding-bottom:7px}",
       ".tpl-card .tpl-sec{font-size:8.5px;margin:10px 0 4px;padding-bottom:2px}",
@@ -1054,56 +1054,96 @@
     st.textContent = css;
     document.head.appendChild(st);
 
-    const blocks = [
+    const resumeData = {
+      summary: "Final-year Computer Science student building Python automation scripts, SQL reporting queries, and lightweight web apps.",
+      roles: [
+        {
+          title: "Python & Web Project · Self-Directed",
+          org: "ResumeFlow Web App · Chandigarh",
+          bullets: [
+            "Built a browser-based resume builder with live preview, section toggles, and print-to-PDF export.",
+            "Connected a serverless Cloudflare Worker route to rewrite rough project notes into bullet points.",
+            "Added local storage auto-save so edits stay on the device across page refreshes."
+          ]
+        },
+        {
+          title: "SQL Data Project · Coursework",
+          org: "Semester Marks & Attendance Tracker",
+          bullets: [
+            "Structured student attendance and exam tables in SQL to replace manual spreadsheet lookups.",
+            "Wrote summary queries to group subject scores and flag low-attendance rows quickly."
+          ]
+        }
+      ],
+      edu: "B.Tech in Computer Science · Skills: Python, SQL, Pandas, HTML, CSS, Git"
+    };
+
+    const coverLetters = [
       {
-        summary: "Final-year Computer Science student building Python automation scripts, SQL reporting queries, and lightweight web apps.",
-        roles: [
-          {
-            title: "Python & Web Project · Self-Directed",
-            org: "ResumeFlow Web App · Chandigarh",
-            bullets: [
-              "Built a browser-based resume builder with live preview, section toggles, and print-to-PDF export.",
-              "Connected a serverless Cloudflare Worker route to rewrite rough project notes into bullet points.",
-              "Added local storage auto-save so edits stay on the device across page refreshes."
-            ]
-          },
-          {
-            title: "SQL Data Project · Coursework",
-            org: "Semester Marks & Attendance Tracker",
-            bullets: [
-              "Structured student attendance and exam tables in SQL to replace manual spreadsheet lookups.",
-              "Wrote summary queries to group subject scores and flag low-attendance rows quickly."
-            ]
-          },
-          {
-            title: "College Coding Club · Member",
-            org: "Peer Practice Sessions",
-            bullets: [
-              "Helped classmates debug basic Python loops, CSV file scripts, and Git commits."
-            ]
-          }
+        greeting: "Dear Hiring Manager,",
+        paras: [
+          "I am writing to apply for the Junior Python Developer position. As a final-year Computer Science student, I focus on turning manual tasks into clean Python scripts and lightweight web tools.",
+          "Recently, I built ResumeFlow, a browser-based resume builder hosted on Cloudflare Workers with a server-side AI bullet rewrite route, live keyword matching, and print-to-PDF export.",
+          "I would welcome the opportunity to discuss how my Python, SQL, and web fundamentals can support your engineering team."
         ],
-        edu: "B.Tech in Computer Science · Skills: Python, SQL, Pandas, HTML, CSS, Git"
+        signoff: "Sincerely, Simran Kaur"
+      },
+      {
+        greeting: "Dear Hiring Team,",
+        paras: [
+          "I am excited to submit my application for your entry-level developer opening. My coursework and personal projects center on Python, SQL queries, and clean browser interfaces.",
+          "To reduce manual spreadsheet lookups, I designed a relational SQL tracker for semester marks and attendance with summary queries that highlight key gaps right away.",
+          "Thank you for your time and consideration. I look forward to speaking with you."
+        ],
+        signoff: "Best regards, Simran Kaur"
+      },
+      {
+        greeting: "Dear Recruiter,",
+        paras: [
+          "Thank you for reviewing my application for the software internship role. I enjoy building practical tools end to end, from writing structured SQL tables to shipping responsive HTML and CSS interfaces.",
+          "Alongside my B.Tech studies, I help peers troubleshoot Python loops, CSV scripts, and Git workflows during college coding sessions.",
+          "I would be glad to share a live link to my projects and discuss how I can contribute."
+        ],
+        signoff: "Warm regards, Simran Kaur"
       }
     ];
 
     function enrichCards() {
+      const activeTab = document.querySelector(".gallery-tab.active");
+      const mode = activeTab && activeTab.textContent.trim() === "Cover Letters" ? "cover" : "resume";
       const cards = document.querySelectorAll(".gallery-grid .tpl-card");
-      if (!cards.length) return;
-      cards.forEach(function (card) {
-        if (card.dataset.full === "1") return;
+      cards.forEach(function (card, idx) {
+        if (card.dataset.mode === mode) return;
         const btn = card.querySelector(".tpl-use");
         const h4 = card.querySelector("h4");
         const meta = card.querySelector(".tpl-meta");
         if (!btn || !h4 || !meta) return;
-        card.dataset.full = "1";
-
-        const data = blocks[0];
+        card.dataset.mode = mode;
         card.textContent = "";
         card.append(h4, meta);
 
+        if (mode === "cover") {
+          const letter = coverLetters.at(idx % coverLetters.length);
+          const greet = document.createElement("div");
+          greet.className = "tpl-role";
+          greet.textContent = letter.greeting;
+          card.append(greet);
+          letter.paras.forEach(function (text) {
+            const p = document.createElement("p");
+            p.style.margin = "8px 0";
+            p.textContent = text;
+            card.append(p);
+          });
+          const sign = document.createElement("div");
+          sign.className = "tpl-role";
+          sign.style.marginTop = "12px";
+          sign.textContent = letter.signoff;
+          card.append(sign, btn);
+          return;
+        }
+
         const sumP = document.createElement("p");
-        sumP.textContent = data.summary;
+        sumP.textContent = resumeData.summary;
         card.append(sumP);
 
         const sec = document.createElement("div");
@@ -1111,7 +1151,7 @@
         sec.textContent = "Projects & Experience";
         card.append(sec);
 
-        data.roles.forEach(function (r) {
+        resumeData.roles.forEach(function (r) {
           const rt = document.createElement("div");
           rt.className = "tpl-role";
           rt.textContent = r.title;
@@ -1131,7 +1171,7 @@
         eduSec.className = "tpl-sec";
         eduSec.textContent = "Education & Skills";
         const eduP = document.createElement("p");
-        eduP.textContent = data.edu;
+        eduP.textContent = resumeData.edu;
         card.append(eduSec, eduP, btn);
       });
     }
