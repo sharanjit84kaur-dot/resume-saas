@@ -151,6 +151,22 @@ export default {
         }
       );
     }
+    if (request.method === "GET" && url.pathname === "/privacy") {
+      const html =
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>" +
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<title>Looma Privacy Policy</title></head>" +
+        "<body style='font-family:system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;line-height:1.6;color:#0f172a'>" +
+        "<h1>Looma Privacy Policy</h1>" +
+        "<p><strong>Local storage:</strong> Resume drafts, job tracker entries, and design settings auto-save in your browser on your device.</p>" +
+        "<p><strong>Optional accounts:</strong> If you sign up or log in, your email address, salted PBKDF2 password hash, session token, and synced resume JSON are stored in Cloudflare D1.</p>" +
+        "<p><strong>AI bullet rewriting:</strong> When you click AI Rewrite Bullets, the role, skills, and notes you submit are sent to Google's Gemini API to generate rewritten text.</p>" +
+        "<p><strong>Deleting data:</strong> Use Clear Saved Data in the app to remove local drafts, or log out to clear your active session cookie.</p>" +
+        "<p><a href='/'>Back to Looma</a></p></body></html>";
+      return new Response(html, {
+        headers: { "Content-Type": "text/html; charset=utf-8" }
+      });
+    }
 
     if (
       request.method === "GET" &&
