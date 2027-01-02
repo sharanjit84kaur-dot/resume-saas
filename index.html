@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ResumeFlow — AI Resume Builder</title>
-<link rel="manifest" href="/manifest.json" />
+  <title>ResumeFlow — AI Resume Builder &amp; ATS Checker</title>
+  <link rel="manifest" href="/manifest.json" />
   <style>
+    :root { --accent: #034c53; --gold: #f5c84c; --lh: 1.5; --halign: left; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; padding-bottom: 76px; }
     .hidden { display: none !important; }
 
-    /* Landing page */
     .landing { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: #ffffff; color: #0f172a; }
-    .banner { background: #2563eb; color: #ffffff; text-align: center; padding: 9px 14px; font-size: 13px; font-weight: 600; }
+    .banner { background: var(--accent); color: #ffffff; text-align: center; padding: 9px 14px; font-size: 13px; font-weight: 600; }
     .nav { max-width: 1120px; margin: 0 auto; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; }
     .brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 800; background: none; border: none; color: #0f172a; cursor: pointer; padding: 0; }
-    .mark { width: 28px; height: 28px; border-radius: 8px; background: #2563eb; color: #ffffff; display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; }
-    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--gold); color: #111827; display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; }
+    .nav-links { display: flex; align-items: center; gap: 16px; }
     .nav-link { background: none; border: none; color: #334155; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-blue { background: #2563eb; color: #ffffff; border: none; border-radius: 999px; padding: 11px 22px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-dark { background: #0f172a; color: #ffffff; border: 1px solid #334155; border-radius: 999px; padding: 11px 22px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-main { background: var(--gold); color: #111827; border: none; border-radius: 999px; padding: 11px 22px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-main:hover { filter: brightness(0.95); }
     .btn-out { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 
     .hero { max-width: 1120px; margin: 28px auto; padding: 12px 22px 32px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 36px; align-items: center; }
@@ -27,33 +27,33 @@
     .hero p { margin: 0 0 22px; color: #475569; font-size: 16px; line-height: 1.6; max-width: 470px; }
     .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    .dark-band { background: #0b0f19; color: #f8fafc; padding: 54px 22px; }
+    .dark-band { background: #0b0f19; color: #f8fafc; padding: 52px 22px; }
     .band-in { max-width: 1120px; margin: 0 auto; }
     .band-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 32px; align-items: start; }
-    .step-item { padding: 18px 0; border-bottom: 1px solid #1e293b; cursor: pointer; }
-    .step-item h3 { margin: 0 0 6px; font-size: 28px; color: #64748b; }
+    .step-item { padding: 16px 0; border-bottom: 1px solid #1e293b; cursor: pointer; }
+    .step-item h3 { margin: 0 0 6px; font-size: 26px; color: #64748b; }
     .step-item.active h3 { color: #ffffff; }
-    .step-item p { margin: 0; font-size: 14.5px; color: #94a3b8; line-height: 1.55; }
+    .step-item p { margin: 0; font-size: 14px; color: #94a3b8; line-height: 1.55; }
     .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: #cbd5e1; }
-    .paper-mock { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 26px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); font-size: 12.5px; line-height: 1.5; }
+    .paper-mock { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); font-size: 12.5px; line-height: 1.5; }
     .paper-mock h4 { margin: 0; font-size: 20px; }
     .paper-mock .sub { color: #475569; font-size: 12px; margin-bottom: 10px; }
     .paper-mock .sec { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 5px; padding-bottom: 3px; }
     .paper-mock.dividers .sec { border-bottom: 1.5px solid #0f172a; }
 
-    .ats-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: stretch; margin-top: 24px; }
-    .ats-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 22px; }
-    .ats-score { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; background: #0f172a; border-radius: 10px; margin-bottom: 14px; }
-    .ats-score strong { font-size: 28px; color: #fb923c; }
-    .check-row { display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #a7f3d0; font-size: 13px; margin-bottom: 7px; }
-    .check-row.warn { background: rgba(239, 68, 68, 0.14); color: #fecaca; }
-    .skill-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .skill-pill { padding: 4px 10px; border-radius: 999px; background: rgba(45, 212, 191, 0.15); color: #5eead4; font-size: 12px; font-weight: 600; }
+    .faq-band { max-width: 820px; margin: 44px auto 28px; padding: 0 22px; }
+    .faq-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px 26px; margin-bottom: 16px; }
+    .faq-card h3 { margin: 0 0 10px; font-size: 18px; color: #0f172a; }
+    .faq-card p, .faq-card li { font-size: 14px; line-height: 1.6; color: #334155; margin: 6px 0; }
+    .faq-card ul { margin: 8px 0 10px 20px; padding: 0; }
+    .cta-center { text-align: center; margin: 26px 0 12px; }
+    .faq-note { text-align: center; font-size: 12px; font-style: italic; color: #64748b; margin: 0 0 32px; }
+    .burgundy-footer { background: #701a3c; color: #f8fafc; border-top-left-radius: 36px; border-top-right-radius: 36px; padding: 44px 24px 48px; }
+    .footer-grid { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .footer-col h4 { margin: 0 0 10px; font-size: 13.5px; color: #f1f5f9; }
+    .footer-col button { display: block; background: none; border: none; padding: 5px 0; color: #e2e8f0; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+    .footer-col button:hover { color: #fde68a; text-decoration: underline; }
 
-    .tpl-band { max-width: 1120px; margin: 48px auto; padding: 0 22px; }
-    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; }
-
-    /* Editor app */
     .appbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 18px; display: flex; justify-content: space-between; align-items: center; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
     .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px; }
     .card, .sheet { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 14px; }
@@ -62,24 +62,49 @@
     textarea { min-height: 110px; resize: vertical; }
     .full { width: 100%; margin-top: 12px; }
     .status { font-size: 12.5px; color: #475569; margin-top: 10px; min-height: 18px; }
-    .sheet h2 { margin: 0; font-size: 22px; }
-    .role { color: #2563eb; font-size: 13.5px; font-weight: 600; margin-top: 2px; }
-    .contact { color: #475569; font-size: 12px; margin-top: 4px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+
+    .bullet-deck { margin-top: 12px; display: grid; gap: 8px; }
+    .b-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+    .b-item input { width: auto; margin-top: 3px; accent-color: var(--accent); }
+
+    .ring-wrap { display: flex; align-items: center; gap: 14px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 12px; }
+    .ring { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: var(--accent); background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), #e2e8f0 0); }
+    .ring span { width: 52px; height: 52px; border-radius: 50%; background: #ffffff; display: grid; place-items: center; }
+    .check-row { padding: 9px 12px; border-radius: 8px; background: #ecfdf5; color: #065f46; font-size: 13px; margin-bottom: 7px; }
+    .check-row.warn { background: #fef2f2; color: #991b1b; }
+    mark.kw { background: #fde68a; color: #111827; padding: 0 3px; border-radius: 4px; }
+
+    .swatches { display: flex; gap: 10px; margin: 8px 0 6px; }
+    .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 1.5px #cbd5e1; cursor: pointer; }
+    .swatch.active { box-shadow: 0 0 0 2.5px #0f172a; }
+    .align-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .align-btn { padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .align-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .sheet h2 { margin: 0; font-size: 22px; text-align: var(--halign); }
+    .role { color: var(--accent); font-size: 13.5px; font-weight: 600; margin-top: 2px; text-align: var(--halign); }
+    .contact { color: #475569; font-size: 12px; margin-top: 4px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; text-align: var(--halign); }
     .sheet h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #334155; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #e2e8f0; }
     .sheet.nodiv h3 { border-bottom: none; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { font-size: 11.5px; padding: 4px 9px; border-radius: 6px; background: #f1f5f9; border: 1px solid #e2e8f0; }
     .sheet ul { margin: 4px 0 8px 18px; padding: 0; }
-    .sheet li, .sheet p { font-size: 13px; line-height: 1.5; margin: 4px 0; }
+    .sheet li, .sheet p { font-size: 13px; line-height: var(--lh); margin: 4px 0; }
     .subhead { font-weight: 700; font-size: 12.5px; margin-top: 10px; }
     .sheet.classic { font-family: Georgia, serif; }
-    .sheet.classic h2, .sheet.classic .role, .sheet.classic .contact { text-align: center; }
-    .sheet.classic .chips { justify-content: center; }
+    .sheet.exec { border-left: 12px solid var(--accent); padding-left: 22px; }
+    .sheet.exec h3 { color: var(--accent); border-bottom-color: var(--accent); }
+    .sheet.minimal h2 { text-transform: uppercase; letter-spacing: 0.06em; }
+    .sheet.minimal h3 { border-bottom: 1px solid #0f172a; color: #0f172a; }
+    .sheet.minimal .chip { background: #ffffff; border: 1px solid #0f172a; border-radius: 2px; }
+
     .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 62px; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); }
     .bnav button { background: none; border: none; font: inherit; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-    .bnav button.active { color: #2563eb; }
+    .bnav button.active { color: var(--accent); }
+
     @media (max-width: 820px) {
-      .hero, .band-grid, .ats-grid, .tpl-grid { grid-template-columns: 1fr; }
+      .hero, .band-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
       .nav-links .nav-link { display: none; }
     }
     @media print {
@@ -88,29 +113,7 @@
       #vPreview { display: block !important; }
       .wrap { max-width: none; padding: 0; }
       .sheet { border: none; box-shadow: none; padding: 0; }
-  }
-     :root { --accent: #2563eb; }
-    .role, .bnav button.active { color: var(--accent) !important; }
-    .btn-blue, .mark { background: var(--accent) !important; }
-    .swatches { display: flex; gap: 10px; margin: 10px 0 6px; }
-    .swatch {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 1.5px #cbd5e1;
-      cursor: pointer;
     }
-    .swatch.active { box-shadow: 0 0 0 2.5px #0f172a; transform: scale(1.08); }
-    .sheet.exec {
-      border-left: 12px solid var(--accent);
-      padding-left: 22px;
-    }
-    .sheet.exec h3 { color: var(--accent); border-bottom-color: var(--accent); }
-    .sheet.minimal h2 { font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
-    .sheet.minimal .role { color: #334155 !important; }
-    .sheet.minimal h3 { border-bottom: 1px solid #0f172a; color: #0f172a; }
-    .sheet.minimal .chip { background: #ffffff; border: 1px solid #0f172a; border-radius: 2px; }
   </style>
 </head>
 <body>
@@ -119,917 +122,3 @@
     function mk(tag, cls, text) {
       const n = document.createElement(tag);
       if (cls) n.className = cls;
-      if (text !== undefined) n.textContent = text;
-      return n;
-    }
-
-    const keys = ["name", "role", "contact", "skills", "about", "jd"];
-    const state = {
-      template: localStorage.getItem("rf_template") || "modern",
-      dividers: localStorage.getItem("rf_dividers") !== "off"
-    };
-    keys.forEach(function (k) {
-      state[k] = localStorage.getItem("rf_" + k) || "";
-    });
-
-    /* ---------- LANDING PAGE ---------- */
-    const landing = mk("div", "landing");
-    landing.append(mk("div", "banner", "Free ATS-friendly resume builder with AI bullet rewriting and live keyword scoring"));
-
-    const nav = mk("div", "nav");
-    const lBrand = mk("div", "brand");
-    lBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
-    const navLinks = mk("div", "nav-links");
-    const lnkScore = mk("button", "nav-link", "ATS Score");
-    lnkScore.onclick = function () { openEditor(true, "score"); };
-    const lnkTpl = mk("button", "nav-link", "Templates");
-    lnkTpl.onclick = function () { openEditor(true, "export"); };
-    const navCta = mk("button", "btn-blue", "Try for free");
-    navCta.onclick = function () { openEditor(true, "edit"); };
-    navLinks.append(lnkScore, lnkTpl, navCta);
-    nav.append(lBrand, navLinks);
-    landing.append(nav);
-
-    const hero = mk("div", "hero");
-    const hLeft = mk("div");
-    hLeft.append(
-      mk("h1", "", "Build, score, and tailor your resume in minutes."),
-      mk("p", "", "Write clean ATS-compatible sections, rewrite project bullets with AI, and match keywords against any job description.")
-    );
-    const hBtns = mk("div", "btns");
-    const hStart = mk("button", "btn-blue", "Create new resume");
-    hStart.onclick = function () { openEditor(true, "edit"); };
-    const hBlank = mk("button", "btn-out", "Start blank");
-    hBlank.onclick = function () { openEditor(false, "edit"); };
-    hBtns.append(hStart, hBlank);
-    hLeft.append(hBtns);
-
-    const heroMock = mk("div", "paper-mock dividers");
-    heroMock.append(
-      mk("h4", "", "Simran Kaur"),
-      mk("div", "sub", "Chandigarh | demo@example.com | https://github.com"),
-      mk("div", "sec", "Professional Summary"),
-      mk("div", "", "Computer science student building Python scripts, SQL reports, and lightweight web apps."),
-      mk("div", "sec", "Skills"),
-      mk("div", "", "Python, SQL, Pandas, HTML, CSS, Git"),
-      mk("div", "sec", "Projects"),
-      mk("div", "", "- Built a web resume builder with AI bullet rewriting and clean PDF export.")
-    );
-    hero.append(hLeft, heroMock);
-    landing.append(hero);
-
-    const darkBand = mk("div", "dark-band");
-    const bandIn = mk("div", "band-in");
-    const bandGrid = mk("div", "band-grid");
-    const stepCol = mk("div");
-    const sBuild = mk("div", "step-item active");
-    sBuild.append(mk("h3", "", "Build"), mk("p", "", "Clean sections, consistent spacing, and ATS-friendly formatting applied as you type."));
-    const sScore = mk("div", "step-item");
-    sScore.append(mk("h3", "", "Score"), mk("p", "", "Check parsed fields (Name, Contact, Skills, Projects) before downloading your PDF."));
-    const sTarget = mk("div", "step-item");
-    sTarget.append(mk("h3", "", "Target"), mk("p", "", "Paste any job description to spot matched and missing keywords right away."));
-    [sBuild, sScore, sTarget].forEach(function (item) {
-      item.onclick = function () {
-        [sBuild, sScore, sTarget].forEach(function (x) { x.classList.remove("active"); });
-        item.classList.add("active");
-      };
-    });
-    stepCol.append(sBuild, sScore, sTarget);
-
-    const previewCol = mk("div");
-    const divToggleRow = mk("label", "toggle-row");
-    const divCb = mk("input");
-    divCb.type = "checkbox";
-    divCb.style.width = "auto";
-    divCb.checked = state.dividers;
-    const bandMock = mk("div", state.dividers ? "paper-mock dividers" : "paper-mock");
-    divCb.onchange = function () {
-      state.dividers = divCb.checked;
-      localStorage.setItem("rf_dividers", state.dividers ? "on" : "off");
-      bandMock.classList.toggle("dividers", state.dividers);
-      syncPreview();
-    };
-    divToggleRow.append(divCb, document.createTextNode("Show section dividers"));
-    bandMock.append(
-      mk("h4", "", "Simran Kaur"),
-      mk("div", "sub", "Junior Python Developer | Chandigarh"),
-      mk("div", "sec", "Education"),
-      mk("div", "", "B.Tech in Computer Science (Final Year)"),
-      mk("div", "sec", "Projects"),
-      mk("div", "", "- Created a SQL marks tracker script for semester summaries."),
-      mk("div", "", "- Deployed a serverless AI resume writer on Cloudflare Workers.")
-    );
-    previewCol.append(divToggleRow, bandMock);
-    bandGrid.append(stepCol, previewCol);
-
-    const atsGrid = mk("div", "ats-grid");
-    const atsLeft = mk("div", "ats-card");
-    const scoreHead = mk("div", "ats-score");
-    scoreHead.append(mk("span", "", "Sample Qualification Match"), mk("strong", "", "75%"));
-    atsLeft.append(
-      scoreHead,
-      mk("div", "check-row", "Name — Detected"),
-      mk("div", "check-row", "Contact Info — Detected"),
-      mk("div", "check-row", "Skills — Comma-separated list")
-    );
-    const atsRight = mk("div", "ats-card");
-    atsRight.append(mk("div", "", "Matched Keywords Preview"));
-    const pills = mk("div", "skill-pills");
-    ["Python", "SQL", "Git", "HTML", "CSS"].forEach(function (w) {
-      pills.append(mk("span", "skill-pill", w));
-    });
-    atsRight.append(pills);
-    atsGrid.append(atsLeft, atsRight);
-
-    bandIn.append(bandGrid, atsGrid);
-    darkBand.append(bandIn);
-    landing.append(darkBand);
-
-    const tplBand = mk("div", "tpl-band");
-    tplBand.append(mk("h2", "", "Pick a clean ATS layout"));
-    const tplGrid = mk("div", "tpl-grid");
-    const tMod = mk("div", "paper-mock dividers");
-    tMod.append(mk("h4", "", "Modern Sans"), mk("div", "sub", "Left-aligned header"), mk("div", "sec", "Skills"), mk("div", "", "Python, SQL, Pandas"));
-    const tCls = mk("div", "paper-mock dividers");
-    tCls.style.fontFamily = "Georgia, serif";
-    tCls.style.textAlign = "center";
-    tCls.append(mk("h4", "", "Classic Serif"), mk("div", "sub", "Centered academic style"), mk("div", "sec", "Skills"), mk("div", "", "Python, SQL, Pandas"));
-    tplGrid.append(tMod, tCls);
-    tplBand.append(tplGrid);
-    landing.append(tplBand);
-
-    const appbar = mk("div", "appbar");
-    const topBrand = mk("button", "brand");
-    topBrand.append(mk("span", "mark", "R"), document.createTextNode("ResumeFlow"));
-    topBrand.onclick = function () { landing.classList.remove("hidden"); };
-    const topSample = mk("button", "btn-out", "Load Sample");
-    topSample.onclick = function () { loadSample(); switchTab("preview"); };
-    appbar.append(topBrand, topSample);
-
-    const inputs = {};
-    const editCard = mk("div", "card");
-    editCard.append(mk("h2", "", "Your Resume Profile"));
-    const defs = [
-      { key: "name", label: "Full Name", ph: "Simran Kaur" },
-      { key: "role", label: "Target Job Role", ph: "Junior Python Developer" },
-      { key: "contact", label: "Contact Info", ph: "Chandigarh | demo@example.com" },
-      { key: "skills", label: "Skills (comma-separated)", ph: "Python, SQL, Excel, Git" }
-    ];
-    defs.forEach(function (d) {
-      editCard.append(mk("label", "", d.label));
-      const inp = mk("input");
-      inp.placeholder = d.ph;
-      inp.value = state[d.key];
-      inp.oninput = function () {
-        state[d.key] = inp.value;
-        localStorage.setItem("rf_" + d.key, inp.value);
-        syncPreview();
-      };
-      inputs[d.key] = inp;
-      editCard.append(inp);
-    });
-    editCard.append(mk("label", "", "Education & Projects"));
-    const aboutBox = mk("textarea");
-    aboutBox.placeholder = "B.Tech CSE final year. Built a student attendance tracker in Python and SQL.";
-    aboutBox.value = state.about;
-    aboutBox.oninput = function () {
-      state.about = aboutBox.value;
-      localStorage.setItem("rf_about", aboutBox.value);
-      syncPreview();
-    };
-    inputs.about = aboutBox;
-    const statusLine = mk("div", "status");
-    const aiBtn = mk("button", "btn-blue full", "AI Rewrite Bullets");
-    aiBtn.onclick = runAI;
-    editCard.append(aboutBox, aiBtn, statusLine);
-
-    const scoreCard = mk("div", "card");
-    scoreCard.append(mk("h2", "", "ATS Match & Keyword Check"));
-    scoreCard.append(mk("label", "", "Paste Target Job Description"));
-    const jdBox = mk("textarea");
-    jdBox.placeholder = "Paste a job posting to check matched and missing keywords...";
-    jdBox.value = state.jd;
-    jdBox.oninput = function () {
-      state.jd = jdBox.value;
-      localStorage.setItem("rf_jd", jdBox.value);
-      syncPreview();
-    };
-    inputs.jd = jdBox;
-    const scoreOut = mk("div");
-    scoreOut.style.marginTop = "14px";
-    scoreCard.append(jdBox, scoreOut);
-
-    const sheet = mk("div", "sheet");
-    const outName = mk("h2");
-    const outRole = mk("div", "role");
-    const outContact = mk("div", "contact");
-    const outSkills = mk("div", "chips");
-    const outAbout = mk("div");
-    sheet.append(
-      outName,
-      outRole,
-      outContact,
-      mk("h3", "", "Skills"),
-      outSkills,
-      mk("h3", "", "Education & Projects"),
-      outAbout
-    );
-
-    const tpl = mk("select");
-    const optM = mk("option", "", "Modern (Sans-serif)");
-    optM.value = "modern";
-    const optC = mk("option", "", "Classic (Centered Serif)");
-    optC.value = "classic";
-    tpl.append(optM, optC);
-    tpl.value = state.template;
-    tpl.onchange = function () {
-      state.template = tpl.value;
-      localStorage.setItem("rf_template", state.template);
-      syncPreview();
-    };
-
-    const exportStatus = mk("div", "status");
-    const pdfBtn = mk("button", "btn-blue full", "Save / Print PDF");
-    pdfBtn.onclick = function () {
-      switchTab("preview");
-      setTimeout(function () { window.print(); }, 120);
-    };
-    const clearBtn = mk("button", "btn-out full", "Clear Saved Data");
-    clearBtn.onclick = clearAll;
-    const exportCard = mk("div", "card");
-    exportCard.append(mk("h2", "", "Template & PDF"), mk("label", "", "Template Style"), tpl, pdfBtn, clearBtn, exportStatus);
-
-    const vEdit = mk("div");
-    vEdit.id = "vEdit";
-    vEdit.append(editCard);
-    const vScore = mk("div", "hidden");
-    vScore.id = "vScore";
-    vScore.append(scoreCard);
-    const vPreview = mk("div", "hidden");
-    vPreview.id = "vPreview";
-    vPreview.append(sheet);
-    const vExport = mk("div", "hidden");
-    vExport.id = "vExport";
-    vExport.append(exportCard);
-
-    const wrap = mk("div", "wrap");
-    wrap.append(vEdit, vScore, vPreview, vExport);
-
-    const bnav = mk("div", "bnav");
-    const bEdit = mk("button", "active", "Build");
-    const bScore = mk("button", "", "Score");
-    const bPreview = mk("button", "", "Preview");
-    const bExport = mk("button", "", "Export");
-    bEdit.onclick = function () { switchTab("edit"); };
-    bScore.onclick = function () { switchTab("score"); };
-    bPreview.onclick = function () { switchTab("preview"); };
-    bExport.onclick = function () { switchTab("export"); };
-    bnav.append(bEdit, bScore, bPreview, bExport);
-
-    function switchTab(t) {
-      vEdit.classList.toggle("hidden", t !== "edit");
-      vScore.classList.toggle("hidden", t !== "score");
-      vPreview.classList.toggle("hidden", t !== "preview");
-      vExport.classList.toggle("hidden", t !== "export");
-      bEdit.classList.toggle("active", t === "edit");
-      bScore.classList.toggle("active", t === "score");
-      bPreview.classList.toggle("active", t === "preview");
-      bExport.classList.toggle("active", t === "export");
-      window.scrollTo(0, 0);
-    }
-
-    function updateAtsPanel() {
-      scoreOut.textContent = "";
-      const profile = (state.name + " " + state.role + " " + state.contact + " " + state.skills + " " + state.about).toLowerCase();
-      const checks = [
-        { name: "Name", ok: Boolean(state.name.trim()) },
-        { name: "Contact Info", ok: Boolean(state.contact.trim()) },
-        { name: "Skills", ok: Boolean(state.skills.trim()) },
-      { name: "Education & Projects", ok: Boolean(state.about.trim()) }
-      ];
-      checks.forEach(function (c) {
-        const row = mk("div", c.ok ? "check-row" : "check-row warn", c.name + (c.ok ? " — Detected" : " — Missing"));
-        row.style.color = c.ok ? "#065f46" : "#991b1b";
-        scoreOut.append(row);
-      });
-
-      const stop = ["with", "that", "this", "from", "your", "will", "have", "work", "team", "role", "years", "skills", "using", "into", "about"];
-      const matches = state.jd.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g);
-      const found = matches ? matches : [];
-      const words = found.filter(function (w, i, arr) {
-        return stop.indexOf(w) === -1 && arr.indexOf(w) === i;
-      }).slice(0, 20);
-      if (words.length) {
-        const matched = words.filter(function (w) { return profile.indexOf(w) !== -1; });
-        const missing = words.filter(function (w) { return profile.indexOf(w) === -1; });
-        const pct = Math.round((matched.length / words.length) * 100);
-        scoreOut.append(mk("p", "", "Job keyword match: " + pct + "% (" + matched.length + "/" + words.length + ")"));
-        if (missing.length) {
-          scoreOut.append(mk("p", "status", "Missing (add only if true for you): " + missing.slice(0, 10).join(", ")));
-        }
-      }
-    }
-
-    function syncPreview() {
-      outName.textContent = state.name.trim() || "Your Name";
-      outRole.textContent = state.role.trim() || "Target Role";
-      outContact.textContent = state.contact.trim() || "City | Email";
-      sheet.classList.toggle("classic", state.template === "classic");
-      sheet.classList.toggle("nodiv", !state.dividers);
-      outSkills.textContent = "";
-      (state.skills || "Python, SQL, Excel").split(",").forEach(function (s) {
-        const clean = s.trim();
-        if (clean) outSkills.append(mk("span", "chip", clean));
-      });
-      outAbout.textContent = "";
-      const raw = (state.about || "Add your degree and projects on Build, or tap Load Sample.").split("**").join("");
-      let ul = null;
-      raw.split(/\r?\n/).forEach(function (line) {
-        const t = line.trim();
-        if (!t) return;
-        if (t.startsWith("- ") || t.startsWith("* ")) {
-          if (!ul) {
-            ul = mk("ul");
-            outAbout.append(ul);
-          }
-          ul.append(mk("li", "", t.slice(2).trim()));
-        } else {
-          ul = null;
-          const clean = t.replace(/[:#]/g, "").trim();
-          const up = clean.toUpperCase();
-          const isHead = clean.length < 32 && ["EDUCATION", "PROJECTS", "EXPERIENCE", "CERTIFICATES"].some(function (h) {
-            return up.startsWith(h);
-          });
-          outAbout.append(mk(isHead ? "div" : "p", isHead ? "subhead" : "", isHead ? clean : t));
-        }
-      });
-      updateAtsPanel();
-    }
-
-    function loadSample() {
-      const sample = {
-        name: "Simran Kaur",
-        role: "Junior Python Developer",
-        contact: "Chandigarh | demo@example.com",
-        skills: "Python, SQL, Pandas, HTML, CSS, Git",
-        about: "EDUCATION\n- B.Tech in Computer Science (Final Year)\nPROJECTS\n- Built a resume web app with HTML, CSS, and Cloudflare Workers.\n- Built a SQL script to organize semester marks.",
-        jd: "Looking for a junior developer skilled in Python, SQL, Git, HTML, CSS, and REST APIs."
-      };
-      keys.forEach(function (k) {
-        state[k] = sample[k];
-        inputs[k].value = sample[k];
-        localStorage.setItem("rf_" + k, sample[k]);
-      });
-      syncPreview();
-    }
-
-    function openEditor(withSample, tab) {
-      landing.classList.add("hidden");
-      if (withSample) loadSample();
-      switchTab(tab || "edit");
-    }
-
-    async function runAI() {
-      if (!state.about.trim()) {
-        statusLine.textContent = "Add a few notes under Education & Projects first.";
-        return;
-      }
-      aiBtn.disabled = true;
-      statusLine.textContent = "Rewriting bullets with AI...";
-      try {
-        const res = await fetch("/api/rewrite", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: state.role, skills: state.skills, about: state.about })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Request failed");
-        if (data.rewritten) {
-          state.about = data.rewritten;
-          inputs.about.value = data.rewritten;
-          localStorage.setItem("rf_about", data.rewritten);
-          syncPreview();
-          statusLine.textContent = "Updated.";
-          switchTab("preview");
-        }
-      } catch (err) {
-        statusLine.textContent = "Error: " + err.message;
-      } finally {
-        aiBtn.disabled = false;
-      }
-    }
-
-    function clearAll() {
-      keys.forEach(function (k) {
-        state[k] = "";
-        inputs[k].value = "";
-        localStorage.removeItem("rf_" + k);
-      });
-      statusLine.textContent = "";
-      exportStatus.textContent = "Cleared saved data.";
-      syncPreview();
-    }
-
-    document.getElementById("root").append(landing, appbar, wrap, bnav);
-    syncPreview();
-    :root { --teal: #034c53; --gold: #f5c84c; --lh: 1.5; --halign: left; }
-    .banner { background: var(--teal) !important; }
-    .btn-blue, .mark { background: var(--gold) !important; color: #111827 !important; }
-    .bnav button.active, .role { color: var(--teal) !important; }
-    .sheet li, .sheet p { line-height: var(--lh) !important; }
-    .sheet h2, .sheet .role, .sheet .contact { text-align: var(--halign) !important; }
-    .bullet-deck { margin-top: 12px; display: grid; gap: 8px; }
-    .b-item {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-    .b-item input { width: auto; margin-top: 3px; accent-color: var(--teal); }
-    .ring-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-    .ring {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: var(--teal);
-      background: conic-gradient(var(--teal) calc(var(--pct, 0) * 1%), #e2e8f0 0);
-    }
-    .ring span {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #ffffff;
-      display: grid;
-      place-items: center;
-    }
-    mark.kw { background: #fde68a; color: #111827; padding: 0 3px; border-radius: 4px; }
-    .align-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-    .align-btn {
-      padding: 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .align-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
-
-  </script>
-  <script>
-    (function () {
-      const colors = ["#2563eb", "#059669", "#881337", "#334155", "#111827"];
-      const savedColor = localStorage.getItem("rf_color") || colors[0];
-      document.documentElement.style.setProperty("--accent", savedColor);
-
-      const tplSelect = document.querySelector("#vExport select");
-      const sheetEl = document.getElementById("sheet") || document.querySelector("#vPreview .sheet");
-      if (!tplSelect || !sheetEl) return;
-
-      [["exec", "Executive (Accent Bar)"], ["minimal", "Minimal (Hairline B&W)"]].forEach(function (pair) {
-        const opt = document.createElement("option");
-        opt.value = pair[0];
-        opt.textContent = pair[1];
-        tplSelect.appendChild(opt);
-      });
-
-      const applyStyle = function () {
-        const val = localStorage.getItem("rf_template") || tplSelect.value;
-        tplSelect.value = val;
-        sheetEl.classList.toggle("exec", val === "exec");
-        sheetEl.classList.toggle("minimal", val === "minimal");
-      };
-      tplSelect.addEventListener("change", applyStyle);
-      applyStyle();
-
-      const lbl = document.createElement("label");
-      lbl.textContent = "Accent Color";
-      const row = document.createElement("div");
-      row.className = "swatches";
-
-      colors.forEach(function (hex) {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "swatch" + (hex === savedColor ? " active" : "");
-        dot.style.background = hex;
-        dot.onclick = function () {
-          localStorage.setItem("rf_color", hex);
-          document.documentElement.style.setProperty("--accent", hex);
-          row.querySelectorAll(".swatch").forEach(function (b) { b.classList.remove("active"); });
-          dot.classList.add("active");
-        };
-        row.appendChild(dot);
-      });
-
-      tplSelect.insertAdjacentElement("afterend", row);
-      tplSelect.insertAdjacentElement("afterend", lbl);
-    })();
-     .faq-band {
-      max-width: 820px;
-      margin: 44px auto 28px;
-      padding: 0 22px;
-    }
-    .faq-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 24px 26px;
-      margin-bottom: 16px;
-    }
-    .faq-card h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
-      color: #0f172a;
-    }
-    .faq-card p, .faq-card li {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #334155;
-      margin: 6px 0;
-    }
-    .faq-card ul {
-      margin: 8px 0 10px 20px;
-      padding: 0;
-    }
-    .cta-center {
-      text-align: center;
-      margin: 28px 0 14px;
-    }
-    .btn-gold-cta {
-      background: #f5c84c;
-      color: #111827;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 28px;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-gold-cta:hover { background: #eab935; }
-    .faq-note {
-      text-align: center;
-      font-size: 12px;
-      font-style: italic;
-      color: #64748b;
-      margin: 0 0 34px;
-    }
-    .burgundy-footer {
-      background: #701a3c;
-      color: #f8fafc;
-      border-top-left-radius: 38px;
-      border-top-right-radius: 38px;
-      padding: 46px 24px 52px;
-    }
-    .footer-grid {
-      max-width: 1060px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-    }
-    .footer-col h4 {
-      margin: 0 0 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-    .footer-col button {
-      display: block;
-      background: none;
-      border: none;
-      padding: 5px 0;
-      color: #e2e8f0;
-      font: inherit;
-      font-size: 13px;
-      text-align: left;
-      cursor: pointer;
-    }
-    .footer-col button:hover {
-      color: #fde68a;
-      text-decoration: underline;
-    }
-    @media (max-width: 780px) {
-      .footer-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-  </script>
-  <script>
-    (function () {
-      const rootStyle = document.documentElement.style;
-      const savedLh = localStorage.getItem("rf_lh") || "1.5";
-      const savedAlign = localStorage.getItem("rf_halign") || "left";
-      let hlOn = localStorage.getItem("rf_hl") === "1";
-      let hiddenBullets = JSON.parse(localStorage.getItem("rf_hidden_bullets") || "[]");
-
-      rootStyle.setProperty("--lh", savedLh);
-      rootStyle.setProperty("--halign", savedAlign);
-
-      const editCard = document.querySelector("#vEdit .card");
-      const scoreCard = document.querySelector("#vScore .card");
-      const exportCard = document.querySelector("#vExport .card");
-      const sheet = document.querySelector("#vPreview .sheet");
-      if (!editCard || !scoreCard || !exportCard || !sheet) return;
-
-      const deck = document.createElement("div");
-      deck.className = "bullet-deck";
-      editCard.appendChild(deck);
-
-      const ringWrap = document.createElement("div");
-      ringWrap.className = "ring-wrap";
-      const ring = document.createElement("div");
-      ring.className = "ring";
-      const ringNum = document.createElement("span");
-      ringNum.textContent = "0%";
-      ring.appendChild(ringNum);
-      const ringInfo = document.createElement("div");
-      const ringTitle = document.createElement("strong");
-      ringTitle.textContent = "Resume Match Score";
-      const hlLabel = document.createElement("label");
-      hlLabel.style.cssText = "display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:600;";
-      const hlCb = document.createElement("input");
-      hlCb.type = "checkbox";
-      hlCb.style.width = "auto";
-      hlCb.checked = hlOn;
-      hlLabel.append(hlCb, document.createTextNode("Highlight matched keywords"));
-      ringInfo.append(ringTitle, hlLabel);
-      ringWrap.append(ring, ringInfo);
-      scoreCard.insertBefore(ringWrap, scoreCard.children[1]);
-
-      const lhLabel = document.createElement("label");
-      lhLabel.textContent = "Line Height (" + savedLh + ")";
-      const lhRange = document.createElement("input");
-      lhRange.type = "range";
-      lhRange.min = "1.25";
-      lhRange.max = "1.85";
-      lhRange.step = "0.05";
-      lhRange.value = savedLh;
-      lhRange.oninput = function () {
-        localStorage.setItem("rf_lh", lhRange.value);
-        rootStyle.setProperty("--lh", lhRange.value);
-        lhLabel.textContent = "Line Height (" + lhRange.value + ")";
-      };
-
-      const alignLbl = document.createElement("label");
-      alignLbl.textContent = "Header Alignment";
-      const alignRow = document.createElement("div");
-      alignRow.className = "align-row";
-      ["left", "center", "right"].forEach(function (pos) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "align-btn" + (pos === savedAlign ? " active" : "");
-        b.textContent = pos.charAt(0).toUpperCase() + pos.slice(1);
-        b.onclick = function () {
-          localStorage.setItem("rf_halign", pos);
-          rootStyle.setProperty("--halign", pos);
-          alignRow.querySelectorAll(".align-btn").forEach(function (x) {
-            x.classList.remove("active");
-          });
-          b.classList.add("active");
-        };
-        alignRow.appendChild(b);
-      });
-      exportCard.append(lhLabel, lhRange, alignLbl, alignRow);
-
-      function getKeywords() {
-        const jd = (localStorage.getItem("rf_jd") || "").toLowerCase();
-        const stop = ["with", "that", "this", "from", "your", "will", "have", "work", "team", "role", "years", "skills", "using", "into", "about"];
-        const found = jd.match(/[a-z][a-z0-9+#.-]{2,}/g) || [];
-        return found.filter(function (w, i, arr) {
-          return stop.indexOf(w) === -1 && arr.indexOf(w) === i;
-        }).slice(0, 20);
-      }
-
-      function paintText(node, text, kws) {
-        node.textContent = "";
-        if (!hlOn || !kws.length) {
-          node.textContent = text;
-          return;
-        }
-        const safe = kws.map(function (k) {
-          return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        });
-        const rx = new RegExp("\\b(" + safe.join("|") + ")\\b", "gi");
-        let last = 0;
-        let m;
-        while ((m = rx.exec(text)) !== null) {
-          if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
-          const mkEl = document.createElement("mark");
-          mkEl.className = "kw";
-          mkEl.textContent = m[0];
-          node.appendChild(mkEl);
-          last = m.index + m[0].length;
-        }
-        if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
-      }
-
-      function refreshTealTools() {
-        const about = localStorage.getItem("rf_about") || "";
-        const bullets = about
-          .split(/\r?\n/)
-          .map(function (l) { return l.trim(); })
-          .filter(function (l) { return l.startsWith("- ") || l.startsWith("* "); })
-          .map(function (l) { return l.slice(2).trim(); });
-
-        deck.textContent = "";
-        bullets.forEach(function (txt) {
-          const row = document.createElement("label");
-          row.className = "b-item";
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = hiddenBullets.indexOf(txt) === -1;
-          cb.onchange = function () {
-            if (cb.checked) {
-              hiddenBullets = hiddenBullets.filter(function (x) { return x !== txt; });
-            } else if (hiddenBullets.indexOf(txt) === -1) {
-              hiddenBullets.push(txt);
-            }
-            localStorage.setItem("rf_hidden_bullets", JSON.stringify(hiddenBullets));
-            refreshTealTools();
-          };
-          row.append(cb, document.createTextNode(txt));
-          deck.appendChild(row);
-        });
-
-        const kws = getKeywords();
-        sheet.querySelectorAll("li").forEach(function (li) {
-          const raw = li.dataset.raw || li.textContent.trim();
-          li.dataset.raw = raw;
-          li.style.display = hiddenBullets.indexOf(raw) !== -1 ? "none" : "";
-          paintText(li, raw, kws);
-        });
-
-        const full = [
-          localStorage.getItem("rf_name") || "",
-          localStorage.getItem("rf_role") || "",
-          localStorage.getItem("rf_contact") || "",
-          localStorage.getItem("rf_skills") || "",
-          about
-        ].join(" ").toLowerCase();
-        const baseChecks = [
-          Boolean((localStorage.getItem("rf_name") || "").trim()),
-          Boolean((localStorage.getItem("rf_contact") || "").trim()),
-          Boolean((localStorage.getItem("rf_skills") || "").trim()),
-          bullets.length > 0
-        ].filter(Boolean).length * 10;
-        const kwScore = kws.length
-          ? Math.round((kws.filter(function (w) { return full.indexOf(w) !== -1; }).length / kws.length) * 60)
-          : 40;
-        const total = Math.min(100, baseChecks + kwScore);
-        ring.style.setProperty("--pct", String(total));
-        ringNum.textContent = total + "%";
-      }
-
-      hlCb.onchange = function () {
-        hlOn = hlCb.checked;
-        localStorage.setItem("rf_hl", hlOn ? "1" : "0");
-        refreshTealTools();
-      };
-
-      document.addEventListener("input", function () { setTimeout(refreshTealTools, 30); });
-      document.addEventListener("click", function () { setTimeout(refreshTealTools, 60); });
-      refreshTealTools();
-    })();
-  </script>
-  <script>
-    (function () {
-      const landing = document.querySelector(".landing");
-      if (!landing) return;
-
-      function goTo(tabName, withSample) {
-        landing.classList.add("hidden");
-        if (withSample && typeof loadSample === "function") {
-          loadSample();
-        }
-        if (typeof switchTab === "function") {
-          switchTab(tabName);
-        }
-      }
-
-      const faqBand = document.createElement("div");
-      faqBand.className = "faq-band";
-
-      const faqCard = document.createElement("div");
-      faqCard.className = "faq-card";
-      const faqTitle = document.createElement("h3");
-      faqTitle.textContent = "Is my resume information safe with ResumeFlow?";
-      const faqIntro = document.createElement("p");
-      faqIntro.textContent = "ResumeFlow stores your drafts locally on your own device rather than in a user database:";
-      const faqList = document.createElement("ul");
-      [
-        "Stored on your device — Your inputs auto-save inside your browser's local storage.",
-        "You control your data — Export to PDF or wipe all saved fields anytime with Clear Saved Data.",
-        "AI rewrite requests — When you click AI Rewrite Bullets, your notes are sent through our server route to the Gemini API to generate text."
-      ].forEach(function (line) {
-        const li = document.createElement("li");
-        li.textContent = line;
-        faqList.appendChild(li);
-      });
-      const faqTip = document.createElement("p");
-      faqTip.textContent = "Avoid entering passwords or government ID numbers into resume fields.";
-      faqCard.append(faqTitle, faqIntro, faqList, faqTip);
-
-      const ctaWrap = document.createElement("div");
-      ctaWrap.className = "cta-center";
-      const ctaBtn = document.createElement("button");
-      ctaBtn.type = "button";
-      ctaBtn.className = "btn-gold-cta";
-      ctaBtn.textContent = "Start building for free";
-      ctaBtn.onclick = function () { goTo("edit", true); };
-      ctaWrap.appendChild(ctaBtn);
-
-      const note = document.createElement("p");
-      note.className = "faq-note";
-      note.textContent = "Keyword match percentages compare words pasted into your job description box against your draft.";
-
-      faqBand.append(faqCard, ctaWrap, note);
-
-      const footer = document.createElement("footer");
-      footer.className = "burgundy-footer";
-      const grid = document.createElement("div");
-      grid.className = "footer-grid";
-
-      const columns = [
-        {
-          heading: "Tools",
-          links: [
-            ["AI Resume Builder", "edit", true],
-            ["ATS Keyword Match", "score", true],
-            ["Bullet Point Rewriter", "edit", true],
-            ["Live Resume Preview", "preview", true]
-          ]
-        },
-        {
-          heading: "Templates",
-          links: [
-            ["Modern Sans Layout", "export", true],
-            ["Classic Serif Layout", "export", true],
-            ["Print / Save PDF", "export", true]
-          ]
-        },
-        {
-          heading: "Workflow",
-          links: [
-            ["Load Sample Profile", "preview", true],
-            ["Start Blank Resume", "edit", false],
-            ["Check Missing Skills", "score", true]
-          ]
-        },
-        {
-          heading: "App",
-          links: [
-            ["Back to Top", "top", false],
-            ["Open Editor", "edit", false],
-            ["Export Options", "export", false]
-          ]
-        }
-      ];
-
-      columns.forEach(function (col) {
-        const box = document.createElement("div");
-        box.className = "footer-col";
-        const h4 = document.createElement("h4");
-        h4.textContent = col.heading;
-        box.appendChild(h4);
-        col.links.forEach(function (item) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = item[0];
-          btn.onclick = function () {
-            if (item[1] === "top") {
-              landing.scrollTo({ top: 0, behavior: "smooth" });
-            } else {
-              goTo(item[1], item[2]);
-            }
-          };
-          box.appendChild(btn);
-        });
-        grid.appendChild(box);
-      });
-
-      footer.appendChild(grid);
-      landing.append(faqBand, footer);
-    })();
-  </script>
-
-</body>
-</html>
