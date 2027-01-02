@@ -1,10 +1,3 @@
-const TINY_BLUE_PNG = Uint8Array.from(
-  atob(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-  ),
-  (c) => c.charCodeAt(0)
-);
-
 const encoder = new TextEncoder();
 
 function toHex(bytes) {
@@ -120,14 +113,14 @@ export default {
     if (request.method === "GET" && url.pathname === "/manifest.json") {
       return Response.json(
         {
-          name: "ResumeFlow",
-          short_name: "ResumeFlow",
+          name: "looma",
+          short_name: "looma",
           description: "AI resume builder and ATS keyword checker.",
           start_url: "/",
           display: "standalone",
           orientation: "portrait",
           background_color: "#ffffff",
-          theme_color: "#2563eb",
+          theme_color: "#034c53",
           icons: [
             {
               src: "/icon-192.png",
@@ -168,18 +161,7 @@ export default {
       });
     }
 
-    if (
-      request.method === "GET" &&
-      (url.pathname === "/icon-192.png" || url.pathname === "/icon-512.png")
-    ) {
-      return new Response(TINY_BLUE_PNG, {
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "no-store"
-        }
-      });
-    }
-
+   
     if (request.method === "GET" && url.pathname === "/sw.js") {
       return new Response("self.addEventListener('fetch', function () {});", {
         headers: {
